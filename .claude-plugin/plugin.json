@@ -1,0 +1,9 @@
+{
+  "name": "whatsapp-assistant",
+  "version": "0.1.0",
+  "description": "Hourly, read-only WhatsApp Web check: sorts unread chats into work, personal and unsure, flags urgent ones, drafts replies into your own Google Sheet, and sends a reply only when you approve it.",
+  "author": { "name": "calvinzzseoww-spec" },
+  "homepage": "https://github.com/calvinzzseoww-spec/whatsapp-assistant",
+  "license": "MIT",
+  "keywords": ["whatsapp", "inbox", "reminders", "google-sheets"]
+}

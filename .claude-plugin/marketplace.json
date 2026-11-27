@@ -1,0 +1,16 @@
+{
+  "name": "whatsapp-assistant",
+  "owner": {
+    "name": "calvinzzseoww-spec"
+  },
+  "metadata": {
+    "description": "A read-only hourly WhatsApp Web check for Claude: unread chats sorted into a Google Sheet with draft replies."
+  },
+  "plugins": [
+    {
+      "name": "whatsapp-assistant",
+      "source": "./",
+      "description": "Hourly, read-only WhatsApp Web check with a Google Sheet of unread chats, draft replies and a who-is-who contact list."
+    }
+  ]
+}
