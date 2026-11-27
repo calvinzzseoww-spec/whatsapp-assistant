@@ -1,4 +1,5 @@
 {
+  "browser": "control-chrome",
   "spreadsheetId": "<your WhatsApp replies sheet ID>",
   "tabs": {
     "chatNames": 7200,

@@ -11,27 +11,33 @@ Walk the user through setup one step at a time, in plain, friendly language. Fin
 - It reads WhatsApp Web in their own Chrome once an hour. It never opens chats, so senders see no blue ticks, and it never sends anything by itself.
 - Short message previews and suggested replies go into a Google Sheet in their own Drive.
 - WhatsApp doesn't officially support automation. This reads only what they can already see, at a human pace, so the risk is low, but it isn't zero.
-- It needs a Mac, Google Chrome, and the Claude desktop app left open, with the Mac awake.
+- It needs a Mac or Windows computer with Google Chrome and the Claude desktop app, left open and awake while checks should run. On Windows it's new, so ask them to report anything that doesn't work.
 
 Ask whether they want to go ahead.
 
-## Step 1: Check the connectors
-Search for these with ToolSearch. For each one that's missing, tell the user exactly what to add, then wait:
-- **Control Chrome** (`mcp__Control_Chrome__*`): reads WhatsApp Web. In the Claude desktop app, find "Control Chrome" in the extensions/connectors directory and install it.
+## Step 1: Pick the browser connector
+Find out the computer type (`uname` prints "Darwin" on a Mac; on Windows, `uname` fails or prints MINGW/MSYS, or you can just ask). Then ToolSearch for both browser connectors:
+- **Mac with Control Chrome** (`mcp__Control_Chrome__*`): use it (`browser`: "control-chrome"). This is the path that has been tested the most.
+- **Windows, or a Mac without Control Chrome:** use **Claude in Chrome** (`mcp__claude-in-chrome__*`, `browser`: "claude-in-chrome"). If its tools are missing or it says it isn't connected, have the user install the Claude extension from the Chrome Web Store (https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn), sign in with the **same Claude account** as this app, keep Chrome open, then try again. On a Mac they can install Control Chrome from the Claude desktop app's extensions/connectors directory instead.
+
+Also check for these and tell the user exactly what's missing:
 - **Google Sheets** and **Google Drive**: Settings → Connectors in Claude. Connect them with the Google account they want the sheet in.
-- **Scheduled tasks** (`mcp__scheduled-tasks__*`): built into the Claude desktop app. If it's missing, they're not in the desktop app.
+- **Scheduled tasks** (`mcp__scheduled-tasks__*`): built into the Claude desktop app (Mac and Windows). If it's missing, they're not in the desktop app.
 
 ## Step 2: Let Claude read Chrome
-Chrome only lets Claude read a page once this setting is on. Explain it step by step, because the menu is easy to miss:
+**Control Chrome (Mac only).** Chrome only lets Claude read a page once this setting is on. Explain it step by step, because the menu is easy to miss:
 1. Click on a Chrome window so Chrome is the active app.
 2. In the **menu bar at the very top of the Mac screen** (not Chrome's ⋮ menu), click **View**.
 3. Hover over **Developer**, then click **Allow JavaScript from Apple Events** so it gets a tick.
 
 Test it: `list_tabs`, then `execute_javascript` `document.title` on any tab. If you get "Google Chrome is not running" while `list_tabs` works, the setting is still off.
 
+**Claude in Chrome.** No setting is needed. Test it with `tabs_context_mcp` (`createIfEmpty: true`). If the extension asks the user to allow web.whatsapp.com, they approve it in Chrome.
+
 ## Step 3: Log in to WhatsApp Web
-- `list_tabs`. If there's no `https://web.whatsapp.com` tab, `open_url` it.
-- Read it with the chat-list snippet in the `whatsapp-hourly-check` skill (Step 2). If the path is `/login/`, ask the user to scan the QR code in that Chrome tab with their phone (WhatsApp → Settings → Linked devices → Link a device) and to tick "Stay logged in". **Never interact with the QR code yourself.**
+- **Control Chrome:** `list_tabs`. If there's no `https://web.whatsapp.com` tab, `open_url` it.
+- **Claude in Chrome:** in Claude's tab group, `tabs_create_mcp`, then `navigate` it to `https://web.whatsapp.com`. Tell the user this tab is the check's own WhatsApp tab. They should keep it open and not use WhatsApp Web in another Chrome tab, because WhatsApp allows only one at a time.
+- Read the tab with the chat-list snippet from the `whatsapp-hourly-check` skill (Step 2). If the path is `/login/`, ask the user to scan the QR code in that Chrome tab with their phone (WhatsApp → Settings → Linked devices → Link a device) and to tick "Stay logged in". **Never interact with the QR code yourself.**
 - Check again until chat rows come back. Don't open any chat.
 
 ## Step 4: Copy the Google Sheet
@@ -46,7 +52,7 @@ Use AskUserQuestion:
 3. **Working hours:** e.g. Mon–Fri 9am–6pm, or "no fixed hours". Work reminders only go out in working hours.
 4. **Reply style:** e.g. "casual English with one emoji", "short and polite", or "Malay and English mix".
 
-Get the time zone from the Mac (`readlink /etc/localtime`). Quiet hours default to 23:00–07:00. Ask only if the user wants to change them.
+Get the time zone from the computer: on a Mac, `readlink /etc/localtime`; on Windows, `tzutil /g` (convert it to an IANA name such as Asia/Singapore). If neither works, ask. Quiet hours default to 23:00–07:00. Ask only if the user wants to change them.
 
 ## Step 6: Fill chatNames
 - Read the chat list again. In one `updateCells` on `chatNames` from row 7, add one row per chat name, plus any close-family name that wasn't in the list:
@@ -61,6 +67,7 @@ Get the time zone from the Mac (`readlink /etc/localtime`). Quiet hours default 
 
 ## Step 7: Save settings
 Write `~/.claude/whatsapp-assistant/config.json` (create the folder), following `templates/config.example.json` in this plugin:
+- `browser` ("control-chrome" or "claude-in-chrome", from Step 1)
 - `spreadsheetId`
 - `tabs` (the IDs from Step 4)
 - `timezone`, `quietHours`, `workingHours`
@@ -82,4 +89,4 @@ Tell the user, briefly:
 - **To pause:** the Scheduled tasks list in the Claude app.
 - **To stop reading WhatsApp:** on the phone, WhatsApp → Linked devices → log out the Chrome session.
 - **To send a reply:** say "send my WhatsApp replies". Each message is shown first and only goes out after they tap Send.
-- **Keep the Mac awake** with the Claude app and Chrome open. An hour the Mac is asleep is skipped, and the next run catches up.
+- **Keep the computer awake** with the Claude app and Chrome open. An hour the computer is asleep is skipped, and the next run catches up.

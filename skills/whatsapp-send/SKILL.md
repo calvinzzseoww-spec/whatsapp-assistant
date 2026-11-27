@@ -5,7 +5,7 @@ description: Send the user's approved WhatsApp replies through WhatsApp Web in t
 
 # Send approved WhatsApp replies
 
-Sends replies the user approves, one by one, through WhatsApp Web in the user's own Chrome. It uses the **Control Chrome** connector, so the user has to have turned on Chrome's View → Developer → Allow JavaScript from Apple Events. Claude's built-in browser is rejected by WhatsApp. Run `/whatsapp-setup` first.
+Sends replies the user approves, one by one, through WhatsApp Web in the user's own Chrome. It uses the browser connector named in `~/.claude/whatsapp-assistant/config.json` (`browser`): **Control Chrome** on a Mac (which needs Chrome's View → Developer → Allow JavaScript from Apple Events), or **Claude in Chrome** on Windows. Claude's built-in browser is rejected by WhatsApp. Run `/whatsapp-setup` first.
 
 ## Hard rules (never broken)
 
@@ -19,7 +19,9 @@ Sends replies the user approves, one by one, through WhatsApp Web in the user's 
 ## Steps
 
 ### 1. Find the WhatsApp tab
-Load the Control Chrome tools with ToolSearch "select:mcp__Control_Chrome__list_tabs,mcp__Control_Chrome__open_url,mcp__Control_Chrome__execute_javascript,mcp__Control_Chrome__switch_to_tab". Use the tab whose URL starts with `https://web.whatsapp.com`, and bring it to the front with `switch_to_tab` before sending: in a background tab, Chrome slows timers so much that WhatsApp's search results never appear. Each `execute_javascript` call is synchronous: it doesn't wait for promises. So do one action per call and check the result in the next call. If `execute_javascript` fails with "Google Chrome is not running", the Apple Events setting is off: tell the user and stop.
+**Claude in Chrome (`"browser": "claude-in-chrome"`, new and less tested):** load its tools with ToolSearch "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__javascript_tool". Use the WhatsApp tab in Claude's tab group (`tabs_context_mcp`), and run every snippet below with `javascript_tool` (action `javascript_exec`) instead of `execute_javascript`, one action per call, as below. If search results never appear, ask the user to click that WhatsApp tab so it's in front, then try again. Everything else, including every hard rule, is the same.
+
+**Control Chrome (`"browser": "control-chrome"`, Mac):** Load the Control Chrome tools with ToolSearch "select:mcp__Control_Chrome__list_tabs,mcp__Control_Chrome__open_url,mcp__Control_Chrome__execute_javascript,mcp__Control_Chrome__switch_to_tab". Use the tab whose URL starts with `https://web.whatsapp.com`, and bring it to the front with `switch_to_tab` before sending: in a background tab, Chrome slows timers so much that WhatsApp's search results never appear. Each `execute_javascript` call is synchronous: it doesn't wait for promises. So do one action per call and check the result in the next call. If `execute_javascript` fails with "Google Chrome is not running", the Apple Events setting is off: tell the user and stop.
 
 ### 2. Collect the drafts
 Unless the user named a chat and text, read the Suggested reply column from the sheet. Read `spreadsheetId` from `~/.claude/whatsapp-assistant/config.json`, then use the Google Sheets connector `get_values` on that spreadsheet, ranges `'Unread · Work'!A7:I200`, `'Unread · Personal'!A7:I200` and `'Unread · Unsure'!A7:I200`. Columns: A Priority, B VIP, C Chat, D From, E Unread, F Preview, G Last message, H Waiting, I Suggested reply. Skip rows whose reply starts with "No reply needed" or "⚠️". Order: Work first, then Personal; within each, urgent, then VIP, then longest wait. If a draft contains a placeholder like `[time?]`, ask the user to fill it in before offering Send.

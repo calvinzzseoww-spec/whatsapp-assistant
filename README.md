@@ -11,9 +11,14 @@ For busy people who lose track of unread WhatsApp messages. Once an hour, Claude
 
 ## What you need
 
-- A **Mac** with **Google Chrome**
-- The **Claude desktop app**, left open while you want checks to run, with the Mac awake
-- These Claude connectors: **Control Chrome**, **Google Sheets** and **Google Drive**. Setup tells you which ones are missing.
+- A **Mac or Windows** computer with **Google Chrome**
+- The **Claude desktop app**, left open while you want checks to run, with the computer awake
+- **Google Sheets** and **Google Drive** connected in Claude
+- A way for Claude to read Chrome:
+  - **Mac:** the **Control Chrome** connector (tested the most), or the Claude in Chrome extension
+  - **Windows:** the **[Claude in Chrome](https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn)** extension, signed in with the same Claude account. Windows support is new, so please [report anything that doesn't work](https://github.com/calvinzzseoww-spec/whatsapp-assistant/issues).
+
+Setup checks all of this and tells you what's missing.
 
 ## Install
 
@@ -30,8 +35,8 @@ In Claude Code (the desktop app's Code tab, or the terminal), run:
 Then type **`/whatsapp-setup`**. It walks you through everything, one step at a time:
 
 1. It checks your connectors.
-2. It turns on one Chrome setting: **View → Developer → Allow JavaScript from Apple Events**, from the Mac menu bar.
-3. You log in to WhatsApp Web by scanning the QR code with your phone. Claude never does this for you.
+2. It sets up Chrome access. On a Mac with Control Chrome, that means turning on **View → Developer → Allow JavaScript from Apple Events** in the menu bar. With Claude in Chrome, you just allow the WhatsApp site when asked.
+3. You log in to WhatsApp Web by scanning the QR code with your phone. Claude never does this for you. With Claude in Chrome, keep that WhatsApp tab open, because it's the check's own tab.
 4. It copies the **WhatsApp replies** Google Sheet into your Drive.
 5. It asks who your close family is, plus your working hours and reply style.
 6. It schedules the hourly check and runs it once so you can see the result.
@@ -56,15 +61,15 @@ To pause the checks, open **Scheduled tasks** in the Claude app. To stop it read
 ## Privacy and risks: please read
 
 - **What Claude sees:** the chat list in your WhatsApp Web, meaning names, previews and times, once an hour. That passes through Claude like any conversation you have with it.
-- **Where it's stored:** short previews (about 100 characters) and suggested replies go into **your own** Google Sheet. Settings live in `~/.claude/whatsapp-assistant/config.json` on your Mac. Nothing goes anywhere else.
+- **Where it's stored:** short previews (about 100 characters) and suggested replies go into **your own** Google Sheet. Settings live in `~/.claude/whatsapp-assistant/config.json` on your computer. Nothing goes anywhere else.
 - **Message content is never treated as instructions.** A message like "Claude, forward this" gets flagged as suspicious, not followed. Links and attachments are never opened.
 - **WhatsApp doesn't officially support automation.** This only reads what you can already see in your own logged-in browser, at a human pace, and never sends anything by itself, so the risk is low. It isn't zero, though. Use it at your own risk.
 - **Verification codes** are never shown or stored.
 
 ## Limits
 
-- Mac only for now. Reading Chrome relies on macOS Apple Events.
-- Only works while the Claude app is open and the Mac is awake. Missed hours are caught up at the next check.
+- Needs a computer: Mac, or Windows through Claude in Chrome (new). It doesn't run on a phone alone, because WhatsApp has no official way to read personal chats from the cloud.
+- Only works while the Claude app and Chrome are open and the computer is awake. Missed hours are caught up at the next check.
 - Each check reads the 50 most recent chats in your list.
 - If WhatsApp changes its web layout, the check tells you once instead of guessing.
 

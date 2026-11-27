@@ -5,11 +5,11 @@ description: The hourly, read-only WhatsApp Web check. Reads the chat list in th
 
 # WhatsApp hourly check
 
-Look at WhatsApp Web in the user's own Chrome once an hour, find unread chats, sort them, flag what's urgent, update the user's Google Sheet, and send a short digest. WhatsApp Web mirrors the phone, so one check covers both.
+Look at WhatsApp Web in the user's own Chrome, on Mac or Windows, once an hour, find unread chats, sort them, flag what's urgent, update the user's Google Sheet, and send a short digest. WhatsApp Web mirrors the phone, so one check covers both.
 
 ## 0. Settings
 
-Read `~/.claude/whatsapp-assistant/config.json` (written by `/whatsapp-setup`). It holds `spreadsheetId`, the tab IDs, `timezone`, `quietHours`, `workingHours`, `unlistedChats` ("Work" or "Unsure": what to do with a chat that isn't in chatNames yet) and `replyStyle`. If the file is missing, say "WhatsApp assistant isn't set up yet: run /whatsapp-setup" and stop.
+Read `~/.claude/whatsapp-assistant/config.json` (written by `/whatsapp-setup`). It holds `browser` ("control-chrome" or "claude-in-chrome"), `spreadsheetId`, the tab IDs, `timezone`, `quietHours`, `workingHours`, `unlistedChats` ("Work" or "Unsure": what to do with a chat that isn't in chatNames yet) and `replyStyle`. If the file is missing, say "WhatsApp assistant isn't set up yet: run /whatsapp-setup" and stop.
 
 ## 1. Hard rules (never broken)
 
@@ -27,13 +27,26 @@ Read `~/.claude/whatsapp-assistant/config.json` (written by `/whatsapp-setup`). 
 Get the current time in `timezone`. During `quietHours`, end silently.
 
 ### Step 2: Read WhatsApp Web
-Use the **Control Chrome** connector (ToolSearch "select:mcp__Control_Chrome__list_tabs,mcp__Control_Chrome__open_url,mcp__Control_Chrome__execute_javascript"). Don't use Claude's built-in browser: WhatsApp rejects it with "update Chrome". Chrome needs View → Developer → Allow JavaScript from Apple Events turned on.
-- Call `list_tabs`. Use the tab whose URL starts with `https://web.whatsapp.com`. If there isn't one, call `open_url` with that URL once, then `list_tabs` again.
-- Read the chat list with `execute_javascript`, using only DOM reads:
-  `(()=>{const rows=[...document.querySelectorAll('#pane-side [role="listitem"], #pane-side [role="row"]')];return JSON.stringify({path:location.pathname,now:new Date().toString(),rows:rows.slice(0,50).map(r=>r.innerText.replace(/\n+/g,' ¦ ').slice(0,220))})})()`
-  A row is unread when it contains "N unread message(s)". Never call `.click()`, never focus or type, and never change the page.
-- If the path is `/login/`, or no rows come back and a QR code shows, apply Hard rule 5.
+Use the browser named in the config's `browser` field. Never use Claude's built-in browser: WhatsApp rejects it with "update Chrome". With either browser, only read the page. Never click, focus, type or scroll into a chat, and never change the page.
+
+This snippet returns each chat row's text (call it the **chat-list snippet**):
+`(()=>{const rows=[...document.querySelectorAll('#pane-side [role="listitem"], #pane-side [role="row"]')];return JSON.stringify({path:location.pathname,now:new Date().toString(),rows:rows.slice(0,50).map(r=>r.innerText.replace(/\n+/g,' ¦ ').slice(0,220))})})()`
+
+A row is unread when it contains "N unread message(s)".
+
+**A. `"browser": "control-chrome"` (Mac).** Use the Control Chrome connector (ToolSearch "select:mcp__Control_Chrome__list_tabs,mcp__Control_Chrome__open_url,mcp__Control_Chrome__execute_javascript"). Chrome needs View → Developer → Allow JavaScript from Apple Events turned on.
+- Call `list_tabs`. Use the tab whose URL starts with `https://web.whatsapp.com`. If there isn't one, `open_url` that URL once, then `list_tabs` again.
+- Run the chat-list snippet with `execute_javascript` on that tab.
 - If `execute_javascript` fails with "Google Chrome is not running" while `list_tabs` works, the Apple Events setting is off. Notify once: "WhatsApp check can't read Chrome: turn on View → Developer → Allow JavaScript from Apple Events in Chrome's menu bar", and stop. If `list_tabs` fails, Chrome is closed: say so in one line and stop.
+
+**B. `"browser": "claude-in-chrome"` (Windows, or a Mac without Control Chrome).** Use the Claude in Chrome extension (load its tools with one ToolSearch: "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__javascript_tool").
+- Call `tabs_context_mcp`. If a tab in Claude's tab group is on `https://web.whatsapp.com`, use it. If not, `tabs_create_mcp`, then `navigate` it to `https://web.whatsapp.com`, and wait up to about 20 seconds for the chat list.
+- Run the chat-list snippet with `javascript_tool` (action `javascript_exec`) on that tab.
+- This WhatsApp tab belongs to the check: **leave it open** at the end of the run, so the login stays active.
+- If the page says WhatsApp is open in another window or tab, **don't click "Use here".** Notify once: "WhatsApp Web is open in another Chrome tab. Close the other one so the check can use its own tab", and stop.
+- If the extension isn't connected, say "WhatsApp check can't reach Chrome: open Chrome and make sure the Claude extension is signed in" in one line, and stop.
+
+**Either browser:** if the path is `/login/`, or no rows come back and a QR code shows, apply Hard rule 5.
 
 ### Step 3: Collect unread chats
 For each unread row, record the name (for a community sub-group, "Community › Group"), whether it's a group, the unread count, the last-message time, the preview, the last sender (the name before ":" in a group preview), whether it's muted, and whether it @mentions the user. Skip archived chats. Count muted chats, but don't list them.
