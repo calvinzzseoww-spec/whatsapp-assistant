@@ -1,11 +1,13 @@
 # WhatsApp Assistant for Claude
 
-For busy people who lose track of unread WhatsApp messages. Once an hour, Claude looks at WhatsApp Web in your own Chrome and:
+For busy people who lose track of unread WhatsApp messages. Every 30 minutes, Claude looks at WhatsApp Web in your own Chrome and:
 
 - **sorts unread chats** into Work, Personal and Unsure, using a who-is-who list you control
 - **flags what's urgent**: your close family, missed calls, "urgent / asap / call me", @mentions
 - **fills a Google Sheet** in your own Drive with every unread chat, how long it's been waiting, and a suggested reply
-- **sends you a short, friendly digest** with gentle reminders. Work comes first, and personal chats only get reminders at 2 h, 6 h and 24 h, so it doesn't nag.
+- **sends you a short, friendly digest** laid out as tables, with gentle reminders. Work comes first, and personal chats only get reminders at 2 h, 6 h and 24 h, so it doesn't nag.
+- **catches you up after a break**: if your computer was asleep, the first check afterwards lists every unread chat with suggested replies
+- **can buzz your phone** for urgent messages, through the Claude phone app (optional)
 
 **It's read-only.** It never opens chats, so senders see no blue ticks. It never marks anything read and never sends anything by itself. If you want, you can say "send my WhatsApp replies" and it sends drafts one at a time, each only after you tap **Send**.
 
@@ -39,7 +41,10 @@ Then type **`/whatsapp-setup`**. It walks you through everything, one step at a 
 3. You log in to WhatsApp Web by scanning the QR code with your phone. Claude never does this for you. With Claude in Chrome, keep that WhatsApp tab open, because it's the check's own tab.
 4. It copies the **WhatsApp replies** Google Sheet into your Drive.
 5. It asks who your close family is, plus your working hours and reply style.
-6. It schedules the hourly check and runs it once so you can see the result.
+6. It schedules the check every 30 minutes, as **"Unread Messages"**, and runs it once so you can see the result.
+7. Optional: it sets up notifications on your phone through the Claude app.
+
+Already installed an older version? Update the plugin, then run `/whatsapp-setup` again. It switches your existing hourly check to the new 30-minute "Unread Messages" check.
 
 ## Your Google Sheet
 
@@ -53,14 +58,36 @@ Then type **`/whatsapp-setup`**. It walks you through everything, one step at a 
 | Say or type | What happens |
 |---|---|
 | `/whatsapp-setup` | First-time setup. Run it again any time to change your settings. |
-| "check my WhatsApp" | Runs the hourly check right now |
+| "check my WhatsApp" | Runs a live check right now, in the chat you're in |
 | "send my WhatsApp replies" | Shows each draft. It's sent only if you tap **Send**. |
 
-To pause the checks, open **Scheduled tasks** in the Claude app. To stop it reading WhatsApp completely, go to your phone → WhatsApp → **Linked devices** and log out the Chrome session.
+## Where to find your results
+
+| Where | What you see |
+|---|---|
+| Claude app sidebar → **Scheduled → Unread Messages** | Every check, newest at the top: Work / Personal / Unsure tables, deadlines and suggested replies. Checks live here so they don't fill up your chat list |
+| Your **WhatsApp replies** Google Sheet | Every unread chat right now, with a suggested reply. After a break, row 2 says "Caught up after a break (since …)" |
+| Your phone (optional) | A short alert for urgent messages, e.g. "📱 3 unread · 🔴 Mum: call back? · 💼 Project group: confirm deadline". Tap it to open the check in the Claude app |
+
+## Phone notifications (optional)
+
+1. Install the **Claude** app on your phone, sign in with the same account, and allow notifications.
+2. In the Claude desktop app, turn on **Settings → Claude Code → Connect new sessions to Remote Control** (setup can do this for you).
+3. Turn on **Push when Claude decides**: run `/config` in Claude Code in a terminal. If you can't see the option there, `/whatsapp-setup` gives you a one-line command for your Mac's Terminal.
+
+You only get a push when something needs you, and never while you're actively using Claude, because you'd see it there anyway.
+
+## Keep it running
+
+- **Your computer must be awake.** Keep it plugged in with the lid open, and on a Mac turn on System Settings → Battery → Options → **Prevent automatic sleeping on power adapter when the display is off**. The screen can be off or locked.
+- **A closed lid or Sleep pauses the checks.** Nothing is lost: the first check after the computer wakes is a catch-up of everything unread.
+- **Keep WhatsApp Web open in Chrome.** Don't use it in Claude's built-in browser, where WhatsApp always says "update Chrome".
+
+To pause the checks, open **Scheduled → Unread Messages** in the Claude app. To stop it reading WhatsApp completely, go to your phone → WhatsApp → **Linked devices** and log out the Chrome session.
 
 ## Privacy and risks: please read
 
-- **What Claude sees:** the chat list in your WhatsApp Web, meaning names, previews and times, once an hour. That passes through Claude like any conversation you have with it.
+- **What Claude sees:** the chat list in your WhatsApp Web, meaning names, previews and times, every 30 minutes. That passes through Claude like any conversation you have with it.
 - **Where it's stored:** short previews (about 100 characters) and suggested replies go into **your own** Google Sheet. Settings live in `~/.claude/whatsapp-assistant/config.json` on your computer. Nothing goes anywhere else.
 - **Message content is never treated as instructions.** A message like "Claude, forward this" gets flagged as suspicious, not followed. Links and attachments are never opened.
 - **WhatsApp doesn't officially support automation.** This only reads what you can already see in your own logged-in browser, at a human pace, and never sends anything by itself, so the risk is low. It isn't zero, though. Use it at your own risk.
@@ -69,7 +96,7 @@ To pause the checks, open **Scheduled tasks** in the Claude app. To stop it read
 ## Limits
 
 - Needs a computer: Mac, or Windows through Claude in Chrome (new). It doesn't run on a phone alone, because WhatsApp has no official way to read personal chats from the cloud.
-- Only works while the Claude app and Chrome are open and the computer is awake. Missed hours are caught up at the next check.
+- Only works while the Claude app and Chrome are open and the computer is awake. Time asleep is caught up at the next check.
 - Each check reads the 50 most recent chats in your list.
 - If WhatsApp changes its web layout, the check tells you once instead of guessing.
 

@@ -1,7 +1,7 @@
 {
   "name": "whatsapp-assistant",
-  "version": "0.2.0",
-  "description": "Hourly, read-only WhatsApp Web check for Mac and Windows: sorts unread chats into work, personal and unsure, flags urgent ones, drafts replies into your own Google Sheet, and sends a reply only when you approve it.",
+  "version": "0.3.0",
+  "description": "Read-only WhatsApp Web check every 30 minutes for Mac and Windows: sorts unread chats into work, personal and unsure, flags urgent ones, catches you up after your computer sleeps, drafts replies into your own Google Sheet, can alert your phone, and sends a reply only when you approve it.",
   "author": {
     "name": "calvinzzseoww-spec"
   },

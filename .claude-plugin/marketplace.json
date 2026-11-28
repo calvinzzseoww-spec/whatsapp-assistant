@@ -4,13 +4,13 @@
     "name": "calvinzzseoww-spec"
   },
   "metadata": {
-    "description": "A read-only hourly WhatsApp Web check for Claude: unread chats sorted into a Google Sheet with draft replies."
+    "description": "A read-only WhatsApp Web check for Claude every 30 minutes: unread chats sorted into a Google Sheet with draft replies, catch-up after sleep and optional phone alerts."
   },
   "plugins": [
     {
       "name": "whatsapp-assistant",
       "source": "./",
-      "description": "Hourly, read-only WhatsApp Web check with a Google Sheet of unread chats, draft replies and a who-is-who contact list."
+      "description": "Read-only WhatsApp Web check every 30 minutes with a Google Sheet of unread chats, draft replies, a who-is-who contact list, catch-up after sleep and optional phone alerts."
     }
   ]
 }

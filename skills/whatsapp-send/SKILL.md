@@ -1,6 +1,6 @@
 ---
 name: whatsapp-send
-description: Send the user's approved WhatsApp replies through WhatsApp Web in their Chrome, one message at a time, each only after the user taps Send in chat. Use when the user says "send replies", "send my WhatsApp replies", or asks to send a specific reply. Never used by the hourly check.
+description: Send the user's approved WhatsApp replies through WhatsApp Web in their Chrome, one message at a time, each only after the user taps Send in chat. Use when the user says "send replies", "send my WhatsApp replies", or asks to send a specific reply. Never used by the scheduled WhatsApp check.
 ---
 
 # Send approved WhatsApp replies
@@ -69,7 +69,7 @@ g. **Close and clean up (always, even after a failure).** Escape closes the chat
 Check in the next call that `#main` is gone (no chat open).
 
 ### 5. Wrap up
-Tell the user, in a short list, what was sent, skipped or failed, and to whom. Sent chats drop off the sheet's Unread tabs at the next hourly run. Don't edit the sheet.
+Tell the user, in a short list, what was sent, skipped or failed, and to whom. Sent chats drop off the sheet's Unread tabs at the next check. Don't edit the sheet.
 
 ## Notes
 - The WhatsApp tab is usually in the background, where its chat list doesn't redraw on scroll. That's why chats are found through search, not by scrolling.

@@ -1,6 +1,6 @@
 ---
 name: whatsapp-setup
-description: One-time guided setup for the WhatsApp assistant. Checks the connectors, gets WhatsApp Web readable in the user's Chrome, copies the WhatsApp replies Google Sheet into their Drive, asks who their close family is, fills the chatNames list, saves their settings, and schedules the hourly check. Use when the user says "set up WhatsApp assistant", "/whatsapp-setup", or the hourly check says it isn't set up.
+description: One-time guided setup for the WhatsApp assistant. Checks the connectors, gets WhatsApp Web readable in the user's Chrome, copies the WhatsApp replies Google Sheet into their Drive, asks who their close family is, fills the chatNames list, saves their settings, schedules the 30-minute check, and optionally sets up phone notifications. Use when the user says "set up WhatsApp assistant", "/whatsapp-setup", or the WhatsApp check says it isn't set up.
 ---
 
 # Set up the WhatsApp assistant
@@ -8,10 +8,10 @@ description: One-time guided setup for the WhatsApp assistant. Checks the connec
 Walk the user through setup one step at a time, in plain, friendly language. Finish each step before starting the next. The user does everything that involves their accounts or phone: scanning the QR code, approving connectors, changing Chrome settings. You never do those.
 
 ## Before you start, tell the user (short)
-- It reads WhatsApp Web in their own Chrome once an hour. It never opens chats, so senders see no blue ticks, and it never sends anything by itself.
+- It reads WhatsApp Web in their own Chrome every 30 minutes. It never opens chats, so senders see no blue ticks, and it never sends anything by itself.
 - Short message previews and suggested replies go into a Google Sheet in their own Drive.
 - WhatsApp doesn't officially support automation. This reads only what they can already see, at a human pace, so the risk is low, but it isn't zero.
-- It needs a Mac or Windows computer with Google Chrome and the Claude desktop app, left open and awake while checks should run. On Windows it's new, so ask them to report anything that doesn't work.
+- It needs a Mac or Windows computer with Google Chrome and the Claude desktop app, left open and awake while checks should run (the screen can be off, but a closed lid or Sleep pauses the checks). On Windows it's new, so ask them to report anything that doesn't work.
 
 Ask whether they want to go ahead.
 
@@ -75,18 +75,31 @@ Write `~/.claude/whatsapp-assistant/config.json` (create the folder), following 
 - `replyStyle`
 - `setupDate`
 
-## Step 8: Schedule the hourly check
-Create a scheduled task with the scheduled-tasks tool:
+## Step 8: Schedule the check
+Call `list_scheduled_tasks` first. If a task `whatsapp-hourly-check` already exists (an older setup), `update_scheduled_task` it with the values below instead of creating a new one.
 - **Task ID:** `whatsapp-hourly-check`
-- **Title:** "Hourly WhatsApp check"
-- **Schedule:** cron `0 7-22 * * *`, or the hours outside their quiet hours, in local time
-- **Prompt:** "Run the WhatsApp hourly check: load the `whatsapp-assistant:whatsapp-hourly-check` skill with the Skill tool and follow it exactly."
+- **Title:** "Unread Messages". Each run shows up as a new session with this name.
+- **Schedule:** cron `0,30 7-22 * * *` (every 30 minutes, 07:00–22:30), or the hours outside their quiet hours, in local time
+- **Prompt:** "Run the WhatsApp check: load the `whatsapp-assistant:whatsapp-hourly-check` skill with the Skill tool and follow it exactly."
 
 Then run it once now. Wait for it to finish, and show the user what it found, with the sheet link.
 
-## Step 9: Wrap up
-Tell the user, briefly:
-- **To pause:** the Scheduled tasks list in the Claude app.
+## Step 9: Phone notifications (optional)
+Ask whether they'd like urgent WhatsApp alerts and the check results on their phone. If yes:
+1. They install the **Claude** app on their phone, sign in with the **same Claude account**, and allow notifications for it.
+2. **Remote Control for new sessions**, so each check can reach the phone: if the `mcp__ccd_settings__set_setting` tool exists, turn on `connect_new_sessions_to_remote_control` after they say yes. Otherwise point them to the Claude app's Settings → Claude Code.
+3. **"Push when Claude decides"** must be on. It's a Claude Code setting, and only the user changes it:
+   - In a terminal where `claude` is signed in, run `/config` and switch on **Push when Claude decides**.
+   - If that option isn't listed (it's hidden until the terminal version is signed in), on a Mac they can run this in Terminal themselves. It backs up the settings file first:
+     `cp ~/.claude.json ~/.claude.json.bak && python3 -c "import json,os;p=os.path.expanduser('~/.claude.json');d=json.load(open(p));d['agentPushNotifEnabled']=True;json.dump(d,open(p,'w'),indent=2);print('Push when Claude decides: ON')"`
+   - Never edit `~/.claude.json` yourself, and never sign in for them.
+4. Test with one PushNotification. "Disabled in /config" means step 3 isn't done yet. "This terminal is active" means it's set up: pushes are skipped while they're using Claude, and they'll get one at the next check that finds something urgent.
+
+## Step 10: Wrap up
+Tell the user, briefly, as a small table:
+- **Where the results are:** in the Claude app's sidebar, **Scheduled → Unread Messages**, with the newest run at the top. They're kept out of the normal chat list so it doesn't fill up. Or just say "check my WhatsApp" in any chat for a live check.
+- **Keep the computer awake:** plugged in, lid open, with "Prevent automatic sleeping on power adapter when the display is off" turned on (Mac: System Settings → Battery → Options). The screen can be off or locked. A closed lid or Sleep pauses the checks, and the first check after the computer wakes is a **catch-up** that lists every unread chat.
+- **Keep WhatsApp Web open in Chrome.** Not in Claude's built-in browser, where WhatsApp always says "update Chrome".
+- **To pause:** Scheduled → Unread Messages in the Claude app.
 - **To stop reading WhatsApp:** on the phone, WhatsApp → Linked devices → log out the Chrome session.
 - **To send a reply:** say "send my WhatsApp replies". Each message is shown first and only goes out after they tap Send.
-- **Keep the computer awake** with the Claude app and Chrome open. An hour the computer is asleep is skipped, and the next run catches up.

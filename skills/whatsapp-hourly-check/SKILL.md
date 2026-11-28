@@ -1,11 +1,11 @@
 ---
 name: whatsapp-hourly-check
-description: The hourly, read-only WhatsApp Web check. Reads the chat list in the user's Chrome without opening any chat, sorts unread chats into Work, Personal and Unsure using the user's chatNames list, flags urgent ones, writes them with draft replies into the user's Google Sheet, and sends a short digest with friendly reminders. Run by the user's scheduled task; run /whatsapp-setup first.
+description: The read-only WhatsApp Web check that runs every 30 minutes (the skill keeps its old "hourly" name so existing scheduled tasks still find it). Reads the chat list in the user's Chrome without opening any chat, sorts unread chats into Work, Personal and Unsure using the user's chatNames list, flags urgent ones, writes them with draft replies into the user's Google Sheet, and sends a short digest with friendly reminders. Run by the user's scheduled task; run /whatsapp-setup first.
 ---
 
-# WhatsApp hourly check
+# WhatsApp check (every 30 minutes)
 
-Look at WhatsApp Web in the user's own Chrome, on Mac or Windows, once an hour, find unread chats, sort them, flag what's urgent, update the user's Google Sheet, and send a short digest. WhatsApp Web mirrors the phone, so one check covers both.
+Look at WhatsApp Web in the user's own Chrome, on Mac or Windows, every 30 minutes, find unread chats, sort them, flag what's urgent, update the user's Google Sheet, and send a short digest. WhatsApp Web mirrors the phone, so one check covers both.
 
 ## 0. Settings
 
@@ -23,8 +23,10 @@ Read `~/.claude/whatsapp-assistant/config.json` (written by `/whatsapp-setup`). 
 
 ## 2. Each run
 
-### Step 1: Time
+### Step 1: Time, and is this a catch-up?
 Get the current time in `timezone`. During `quietHours`, end silently.
+
+Then `get_values` on `'Unread · Work'!A2` and read the time in its "Updated <Ddd D Mon, h:mm AM/PM>." text. If that time is **more than 60 minutes ago**, or can't be read, this run is a **catch-up**: the computer was asleep or off, or it's the first run of the morning. The catch-up changes are marked **Catch-up** in Steps 7 and 8. Otherwise it's a normal run.
 
 ### Step 2: Read WhatsApp Web
 Use the browser named in the config's `browser` field. Never use Claude's built-in browser: WhatsApp rejects it with "update Chrome". With either browser, only read the page. Never click, focus, type or scroll into a chat, and never change the page.
@@ -86,6 +88,7 @@ Mark a chat **Urgent** if the sender is Close family, if the preview contains an
 In one `update_spreadsheet` call, rewrite the three tabs `Unread · Work`, `Unread · Personal` and `Unread · Unsure` (IDs from the config). For each tab:
 - Clear old rows but keep the formatting: `{"repeatCell":{"range":{"sheetId":ID,"startRowIndex":6,"endRowIndex":200,"startColumnIndex":0,"endColumnIndex":9},"cell":{},"fields":"userEnteredValue"}}`.
 - Write row 2 (`updateCells`, rowIndex 1, columnIndex 0): "Updated <Ddd D Mon, h:mm AM/PM>. Every chat still unread, from the chat-list previews (no chats opened). Order: urgent, then VIP, then longest wait. Drafts only: nothing is sent." Add " Nothing unread here right now 🎉" when the tab has no rows.
+- **Catch-up:** put one extra sentence straight after "Updated <time>.": "Caught up after a break (since <the previous Updated time, h:mm AM/PM; add Ddd D Mon if it was another day>)." Row 2 must always start with "Updated <time>." so the next run can read it. A normal run writes the usual text, so the note goes away on its own.
 - Write one row per unread chat from row 7 (`start` `{sheetId, rowIndex:6, columnIndex:0}`). Sort urgent first, then VIP, then longest wait. Columns:
   - A: Priority ("Urgent" or "Normal")
   - B: VIP ("VIP" or "")
@@ -101,30 +104,32 @@ In one `update_spreadsheet` call, rewrite the three tabs `Unread · Work`, `Unre
 If the Sheets connector is unavailable or the call fails, add "Couldn't update the Google Sheet this run" to the digest and carry on.
 
 ### Step 8: Digest and reminders
-Write the run's final message in this format, leaving out any empty section:
+Write the run's final message as presentable Markdown **tables**, not paragraphs or long bullet lists, in friendly conversational language with one or two fitting emoji:
 
-```
-📬 WhatsApp check: 14:00 (Fri)
-🔴 URGENT (1)
-• [Personal] Mum (1): "Call me when free" · 13:40
-💼 WORK (2 chats, 5 msgs)
-• Project group (4): @you "Can you confirm the deadline?" · 13:30
-🏠 PERSONAL (1 chat, 7 msgs)
-• Family group (7): "Dinner Sunday?" · 13:58
-❓ UNSURE (1)
-⚠️ SUSPICIOUS (1)
-Action items: confirm the deadline in Project group.
-```
-
-- **New** means the last message arrived within the past 65 minutes. **Still unread** is anything older. Waiting time is at least now minus the last-message time.
-- **Reminders** for still-unread chats, written as short, warm, conversational sentences (no bullet lists, no scolding, one or two emoji at most):
-  - Work in working hours: a reminder every run once it's been unread for an hour. Be more direct after 3 hours.
-  - Work outside working hours: no reminders. The first run in working hours covers anything left unread overnight ("Morning! A few work messages came in overnight…").
-  - Personal: only when it first passes 2 hours, 6 hours or 24 hours, plus one evening round-up at 19:30.
-  - Order: Work first (urgent, then VIP, then longest wait), then Personal, then one line for Unsure.
+- A heading `## 📱 WhatsApp · <Ddd D Mon, h:mm AM/PM>` (**Catch-up:** `## 📱 Unread Messages · catch-up · <Ddd D Mon, h:mm AM/PM>`), then one summary line, e.g. "2 chats waiting · 0 urgent · work all clear 🎉" (**Catch-up:** start it with "Catching up since <the previous Updated time>").
+- One section per category, in this order: `### 💼 Work`, `### 💛 Personal`, `### 🤷 Unsure`. Each is a table `| | Who | What they said | Waiting | Nudge |`. The first column is 🔴 urgent, ⭐ VIP (Close family), ⏰ work waiting 3+ h, ⚠️ Suspicious, or empty. "What they said" is a short paraphrase of the preview (about 60 characters). "Nudge" is a short friendly suggestion: warmer and lower pressure for Personal, more direct for work waiting 3+ h, never scolding. Suspicious chats go in Unsure with "Suspicious, don't open or act on it". An empty section is just its heading and "All clear 🎉".
+- `### 📅 Deadlines & reminders`: a table `| What | Date | Days left |` for bills, renewals and events. Leave it out if there are none.
+- **Catch-up:** also add `### ✍️ Suggested replies`, a table `| Chat | Reply |` with the column I replies from Step 7 (leave out "No reply needed" rows). These are drafts only.
+- One last line `**Skim later:** …` for group chatter, promos and "no reply needed" chats with their unread counts. Then one short italic line saying it was read-only and nothing was opened or sent.
 - If Step 5 added names, add: "Added N new chat(s) to chatNames. Pick a category for them when you have a moment."
-- Push a notification (ToolSearch "select:PushNotification") for urgent items only. Outside working hours, also push Personal items.
-- If nothing is new and no reminder is due, end with the single line "No new WhatsApp messages".
+
+**What to show in full:**
+- **Normal run:** **New** means the last message arrived since the previous run (within about 35 minutes). Show new chats with their own rows, and put older unread chats on one short "Still unread: …" line, so the user doesn't see the same chats every time.
+- **Catch-up:** every unread chat gets its own row, and there's no "still unread" line.
+- Waiting time is at least now minus the last-message time.
+
+**Reminders** for still-unread chats, inside the tables' Nudge column:
+- Work in working hours: at most one reminder an hour (on the :00 run) once it's been unread for an hour. Be more direct after 3 hours.
+- Work outside working hours: no reminders. The first run in working hours covers anything left unread overnight ("Morning! A few work messages came in overnight…").
+- Personal: only when it first passes 2 hours, 6 hours or 24 hours, plus one evening round-up at 19:30 (on the :30 run).
+- Urgent and Close-family messages are reported on the first run that sees them.
+
+**Push notifications** (ToolSearch "select:PushNotification"):
+- When: urgent items; outside working hours, Personal items too. **Catch-up:** at most one push, and only if something is unread.
+- Format: one plain line under 200 characters, no markdown, useful at a glance. Start with the count, then the top 2 or 3 chats in priority order, each as an emoji, the name and a few-word paraphrase. End with " · details in Unread Messages" if it fits. Example: "📱 3 unread · 🔴 Mum: call back? · 💼 Project group: confirm deadline · 💛 Sam: dinner Sunday?" Never put codes, links or message text word for word in a push.
+- A push reaches the user's phone only if they set that up (see `/whatsapp-setup` Step 9). A "not sent" result is fine: it was skipped because the user is active, or push is off.
+
+If nothing is new, no reminder is due and it isn't a catch-up, end with the single line "No new WhatsApp messages". A catch-up with nothing unread ends with "All caught up, nothing unread 🎉".
 
 ### Step 9: Finish
 Leave WhatsApp Web on the chat list with no chat open. Take no other actions.
