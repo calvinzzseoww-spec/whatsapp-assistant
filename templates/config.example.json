@@ -2,6 +2,7 @@
   "browser": "control-chrome",
   "spreadsheetId": "<your WhatsApp replies sheet ID>",
   "tabs": {
+    "Approve replies": 7100,
     "chatNames": 7200,
     "Unread · Work": 7101,
     "Unread · Personal": 7102,
@@ -12,5 +13,6 @@
   "workingHours": "Mon-Fri 09:00-18:00",
   "unlistedChats": "Work",
   "replyStyle": "casual English, one fitting emoji",
-  "setupDate": "2026-01-01"
+  "setupDate": "2026-01-01",
+  "watcher": false
 }

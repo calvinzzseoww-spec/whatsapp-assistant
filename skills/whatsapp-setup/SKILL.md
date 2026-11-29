@@ -43,6 +43,7 @@ Test it: `list_tabs`, then `execute_javascript` `document.title` on any tab. If 
 ## Step 4: Copy the Google Sheet
 - Copy the template with Google Drive `copy_file`: file ID `1lHImVLqijSC4HyKuPNu8X92-u-rS-gMlrQ5xAqs7sYA`, title "WhatsApp replies". If the copy fails, give the user this link to make the copy themselves, then ask for the new sheet's link: https://docs.google.com/spreadsheets/d/1lHImVLqijSC4HyKuPNu8X92-u-rS-gMlrQ5xAqs7sYA/copy
 - `get_spreadsheet` (fields `sheets.properties`) on the new copy. Note the sheet IDs of `chatNames`, `Unread · Work`, `Unread · Personal` and `Unread · Unsure`.
+- **Approve replies tab.** If the copy has no `Approve replies` tab, send the requests in `templates/approve-tab.json` (in this plugin's folder) with one `update_spreadsheet` call. It adds the tab first in the sheet, with the Yes/No dropdown and colours. If sheetId 7100 is already used, change it in every request first. Note the tab's sheetId.
 - Give the user the link to their new sheet.
 
 ## Step 5: Ask a few questions
@@ -69,7 +70,8 @@ Get the time zone from the computer: on a Mac, `readlink /etc/localtime`; on Win
 Write `~/.claude/whatsapp-assistant/config.json` (create the folder), following `templates/config.example.json` in this plugin:
 - `browser` ("control-chrome" or "claude-in-chrome", from Step 1)
 - `spreadsheetId`
-- `tabs` (the IDs from Step 4)
+- `tabs` (the IDs from Step 4, including "Approve replies")
+- `watcher` (true if Step 8b installed it)
 - `timezone`, `quietHours`, `workingHours`
 - `unlistedChats` ("Work" or "Unsure")
 - `replyStyle`
@@ -83,6 +85,20 @@ Call `list_scheduled_tasks` first. If a task `whatsapp-hourly-check` already exi
 - **Prompt:** "Run the WhatsApp check: load the `whatsapp-assistant:whatsapp-hourly-check` skill with the Skill tool and follow it exactly."
 
 Then run it once now. Wait for it to finish, and show the user what it found, with the sheet link.
+
+## Step 8b: The 2-second watcher (optional, Mac only)
+WhatsApp Web's chat list shows only each chat's latest message. The watcher is a small background script that reads the chat list every 2 seconds (read-only, no chats opened) and writes down each new message, so the check can show **every** unread message, not just the last one. It's free: no Claude, no API.
+
+Offer it only on a Mac with `"browser": "control-chrome"` and Node.js (`command -v node`; if it's missing, say they can install Node.js from nodejs.org and run setup again). Tell the user before they choose:
+- It keeps a local log of message previews in `~/.claude/whatsapp-assistant/watcher/` on this computer only. A chat's messages are deleted a day after they read it, and nothing is kept longer than 7 days. Codes are hidden.
+- It sends one Mac notification if it can't read WhatsApp for 5 minutes (logged out, WhatsApp open in another tab).
+
+If they say yes:
+1. Copy `scripts/watch-previews.js` from this plugin to `~/.claude/whatsapp-assistant/watch-previews.js` (so plugin updates don't move it).
+2. Write `~/Library/LaunchAgents/com.whatsapp-assistant.watcher.plist`: Label `com.whatsapp-assistant.watcher`; ProgramArguments the full path from `command -v node`, then the script path; RunAtLoad and KeepAlive true; ThrottleInterval 30; ProcessType Background; StandardOutPath and StandardErrorPath `~/.claude/whatsapp-assistant/watcher/watcher.log` written as a full path; EnvironmentVariables `WHATSAPP_TZ` = the config's `timezone`.
+3. `mkdir -p ~/.claude/whatsapp-assistant/watcher`, then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.whatsapp-assistant.watcher.plist`.
+4. After about 10 seconds, read `~/.claude/whatsapp-assistant/watcher/watcher-status.json`. `state` "ok" means it works. `automation_not_allowed`: the Mac asks to let `node` control Google Chrome, so they click OK (or System Settings → Privacy & Security → Automation). `open_in_another_window`: close the extra WhatsApp tab.
+5. Tell them how to stop it: `launchctl bootout gui/$(id -u)/com.whatsapp-assistant.watcher`, and delete the plist to turn it off for good.
 
 ## Step 9: Phone notifications (optional)
 Ask whether they'd like urgent WhatsApp alerts and the check results on their phone. If yes:
@@ -99,7 +115,8 @@ Ask whether they'd like urgent WhatsApp alerts and the check results on their ph
 Tell the user, briefly, as a small table:
 - **Where the results are:** in the Claude app's sidebar, **Scheduled → Unread Messages**, with the newest run at the top. They're kept out of the normal chat list so it doesn't fill up. Or just say "check my WhatsApp" in any chat for a live check.
 - **Keep the computer awake:** plugged in, lid open, with "Prevent automatic sleeping on power adapter when the display is off" turned on (Mac: System Settings → Battery → Options). The screen can be off or locked. A closed lid or Sleep pauses the checks, and the first check after the computer wakes is a **catch-up** that lists every unread chat.
-- **Keep WhatsApp Web open in Chrome.** Not in Claude's built-in browser, where WhatsApp always says "update Chrome".
+- **Keep exactly one WhatsApp Web tab open in Chrome.** Not in Claude's built-in browser, where WhatsApp always says "update Chrome". If WhatsApp seems quiet for hours, click its tab and press Cmd+R (or Ctrl+R): it can stop syncing without warning.
+- **Approve replies tab:** pick Yes on the replies they want (or type their own in Your version), then say "send approved". They see the list and confirm once before anything goes out.
 - **To pause:** Scheduled → Unread Messages in the Claude app.
 - **To stop reading WhatsApp:** on the phone, WhatsApp → Linked devices → log out the Chrome session.
 - **To send a reply:** say "send my WhatsApp replies". Each message is shown first and only goes out after they tap Send.
