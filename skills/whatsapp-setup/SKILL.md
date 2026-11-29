@@ -1,6 +1,6 @@
 ---
 name: whatsapp-setup
-description: One-time guided setup for the WhatsApp assistant. Checks the connectors, gets WhatsApp Web readable in the user's Chrome, copies the WhatsApp replies Google Sheet into their Drive, asks who their close family is, fills the chatNames list, saves their settings, schedules the 30-minute check, and optionally sets up phone notifications. Use when the user says "set up WhatsApp assistant", "/whatsapp-setup", or the WhatsApp check says it isn't set up.
+description: One-time guided setup for the WhatsApp assistant. Checks the connectors, gets WhatsApp Web readable in the user's Chrome, makes their WhatsApp Replies Claude sheet, asks who their close family is, fills the Chat names list, saves their settings, schedules the 30-minute check, and optionally sets up phone notifications. Use when the user says "set up WhatsApp assistant", "/whatsapp-setup", or the WhatsApp check says it isn't set up.
 ---
 
 # Set up the WhatsApp assistant
@@ -9,7 +9,7 @@ Walk the user through setup one step at a time, in plain, friendly language. Fin
 
 ## Before you start, tell the user (short)
 - It reads WhatsApp Web in their own Chrome every 30 minutes. It never opens chats, so senders see no blue ticks, and it never sends anything by itself.
-- Short message previews and suggested replies go into a Google Sheet in their own Drive.
+- Message text and suggested replies go into a **Claude sheet** in their own Claude account (private to them).
 - WhatsApp doesn't officially support automation. This reads only what they can already see, at a human pace, so the risk is low, but it isn't zero.
 - It needs a Mac or Windows computer with Google Chrome and the Claude desktop app, left open and awake while checks should run (the screen can be off, but a closed lid or Sleep pauses the checks). On Windows it's new, so ask them to report anything that doesn't work.
 
@@ -21,7 +21,7 @@ Find out the computer type (`uname` prints "Darwin" on a Mac; on Windows, `uname
 - **Windows, or a Mac without Control Chrome:** use **Claude in Chrome** (`mcp__claude-in-chrome__*`, `browser`: "claude-in-chrome"). If its tools are missing or it says it isn't connected, have the user install the Claude extension from the Chrome Web Store (https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn), sign in with the **same Claude account** as this app, keep Chrome open, then try again. On a Mac they can install Control Chrome from the Claude desktop app's extensions/connectors directory instead.
 
 Also check for these and tell the user exactly what's missing:
-- **Google Sheets** and **Google Drive**: Settings → Connectors in Claude. Connect them with the Google account they want the sheet in.
+- **Claude Docs** (the `guide`, `read` and `update` tools Claude uses for Claude sheets) and the **Artifact** tool. Both come with the Claude app. If Claude Docs is missing, have them turn it on in Settings → Connectors.
 - **Scheduled tasks** (`mcp__scheduled-tasks__*`): built into the Claude desktop app (Mac and Windows). If it's missing, they're not in the desktop app.
 
 ## Step 2: Let Claude read Chrome
@@ -40,11 +40,16 @@ Test it: `list_tabs`, then `execute_javascript` `document.title` on any tab. If 
 - Read the tab with the chat-list snippet from the `whatsapp-hourly-check` skill (Step 2). If the path is `/login/`, ask the user to scan the QR code in that Chrome tab with their phone (WhatsApp → Settings → Linked devices → Link a device) and to tick "Stay logged in". **Never interact with the QR code yourself.**
 - Check again until chat rows come back. Don't open any chat.
 
-## Step 4: Copy the Google Sheet
-- Copy the template with Google Drive `copy_file`: file ID `1lHImVLqijSC4HyKuPNu8X92-u-rS-gMlrQ5xAqs7sYA`, title "WhatsApp replies". If the copy fails, give the user this link to make the copy themselves, then ask for the new sheet's link: https://docs.google.com/spreadsheets/d/1lHImVLqijSC4HyKuPNu8X92-u-rS-gMlrQ5xAqs7sYA/copy
-- `get_spreadsheet` (fields `sheets.properties`) on the new copy. Note the sheet IDs of `chatNames`, `Unread · Work`, `Unread · Personal` and `Unread · Unsure`.
-- **Approve replies tab.** If the copy has no `Approve replies` tab, send the requests in `templates/approve-tab.json` (in this plugin's folder) with one `update_spreadsheet` call. It adds the tab first in the sheet, with the Yes/No dropdown and colours. If sheetId 7100 is already used, change it in every request first. Note the tab's sheetId.
-- Give the user the link to their new sheet.
+## Step 4: Make the WhatsApp Replies Claude sheet
+If the config already has a `sheet` whose `url` still opens (an earlier setup), keep it and skip to Step 5.
+1. Find the Sheets type: Artifact `list` with `scope: "types"` and `type_query: "Sheets"`; take the core **Sheets** type's `type_url`.
+2. Create the sheet: Artifact `publish` with that `type_url` and `title: "WhatsApp Replies"` (no files). Note its `url`.
+3. `read` with `ref {"object":"project","id":<that url>}`: `files[0].content.id` is the **nodeId**, and `value.artifact.slug` is the **projectId**. Then `guide` with `items: ["topic.sheets"]`.
+4. Build the tabs from `templates/claude-sheet-build.json` in this plugin's folder: for each of its `steps`, in order, one `update` with payload `{"kind":"applyEdits","base":<revision>,"edits":<step.edits>}` (the first base is 1, each next one is the revision the last call returned). Then for each sheet in its `conditionalFormats`: `readConditionalFormats`, and one `replaceConditionalFormats` with that read's `fingerprint` as `inPlaceOf` and those rules. Send them exactly as written. If one is refused, fix only what the refusal names and resend.
+5. `readSheets` to check there are five tabs: Approve replies, Unread · Work, Unread · Personal, Unread · Unsure, Chat names.
+6. Give the user the sheet's link. It's private to them.
+
+**Older setups with a Google Sheet:** make the Claude sheet as above, and tell the user the old Google Sheet is no longer updated (they can delete it). Copy their categories over in Step 6: read the Google `chatNames` tab with the Google Sheets connector if it's connected, and use those names and categories.
 
 ## Step 5: Ask a few questions
 Use AskUserQuestion:
@@ -55,22 +60,21 @@ Use AskUserQuestion:
 
 Get the time zone from the computer: on a Mac, `readlink /etc/localtime`; on Windows, `tzutil /g` (convert it to an IANA name such as Asia/Singapore). If neither works, ask. Quiet hours default to 23:00–07:00. Ask only if the user wants to change them.
 
-## Step 6: Fill chatNames
-- Read the chat list again. In one `updateCells` on `chatNames` from row 7, add one row per chat name, plus any close-family name that wasn't in the list:
-  - A: the name
-  - B: Person, Group, Business, Unknown number or You
-  - C: "Close family" only for the names from question 1, otherwise empty
-  - D: empty
-  - E: "Setup, <D Mon>"
-  - F: empty
-- Typed `stringValue`s only.
-- Tell the user to open the chatNames tab and pick a category from the dropdown for each yellow row: Close family, Family, Friends, Friends group, Work, Work group or Others. More chats get added as they come in, and they can change a category at any time.
+## Step 6: Fill Chat names
+- Read the chat list again. In one `writeCells` on `Chat names` from B7, add one row per chat name, plus any close-family name that wasn't in the list:
+  - B: the name
+  - C: Person, Group, Business, Unknown number or You
+  - D: "Close family" for the names from question 1 (or the category from an older Google Sheet), otherwise `null`
+  - E: `null`
+  - F: "Setup, <D Mon>"
+  - G: `null`
+- In the same update, give D7 down to the last row the Category dropdown if there are more than 10 rows (`formatCells` with `cellControl` kind `dropdown` and the id from a `readCells` of `D7`).
+- Tell the user to open the Chat names tab and pick a category from the dropdown for each yellow row: Close family, Family, Friends, Friends group, Work, Work group or Others. More chats get added as they come in, and they can change a category at any time.
 
 ## Step 7: Save settings
 Write `~/.claude/whatsapp-assistant/config.json` (create the folder), following `templates/config.example.json` in this plugin:
 - `browser` ("control-chrome" or "claude-in-chrome", from Step 1)
-- `spreadsheetId`
-- `tabs` (the IDs from Step 4, including "Approve replies")
+- `sheet`: `{"url": …, "projectId": …, "nodeId": …}` from Step 4
 - `watcher` (true if Step 8b installed it)
 - `timezone`, `quietHours`, `workingHours`
 - `unlistedChats` ("Work" or "Unsure")

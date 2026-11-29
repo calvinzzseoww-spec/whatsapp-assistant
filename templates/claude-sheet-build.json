@@ -1,0 +1,1863 @@
+{
+ "_how": "Send each step's edits as one update: payload {kind:'applyEdits', base:<the revision the previous call returned>, edits:<step.edits>}. The first base is the new Sheet's revision (1). Then for each sheet in conditionalFormats: readConditionalFormats, and replaceConditionalFormats with that read's fingerprint as inPlaceOf and these rules.",
+ "steps": [
+  {
+   "label": "Approve replies tab",
+   "edits": [
+    {
+     "kind": "renameSheet",
+     "sheet": "Sheet1",
+     "name": "Approve replies"
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Approve replies",
+     "topLeft": "B1",
+     "rows": [
+      [
+       "Approve replies",
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "Pick Yes for each reply you want sent, or type your own text in Your version. Then say \"send approved\" in Claude: it lists them, you confirm once, and it sends them one by one. Nothing is sent from this sheet by itself. Nothing to approve right now 🎉",
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "TO DECIDE",
+       "APPROVED",
+       "SENT",
+       "A Yes is only a shortlist: you still confirm in Claude.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "=COUNTA(C7:C200)-COUNTIF(I7:I200,\"Yes\")-COUNTIF(I7:I200,\"No\")",
+       "=COUNTIFS(I7:I200,\"Yes\",J7:J200,\"<>Sent*\")",
+       "=COUNTIF(J7:J200,\"Sent*\")",
+       "If they send a new message, an old Yes is cleared so you can check again.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "kind": "mergeCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "B1:J1"
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "B1:J1"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "green",
+       "shade": 600
+      },
+      "font": {
+       "bold": true,
+       "size": 18,
+       "color": {
+        "kind": "rgb",
+        "hex": "#ffffff"
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "B2"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "B3:D3"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "green",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "B4:D4"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "green",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 20,
+       "color": {
+        "kind": "standard",
+        "hue": "green",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "horizontal": "left"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "E3:E4"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "setRowHeights",
+     "sheet": "Approve replies",
+     "rows": "1",
+     "heightInPixels": 56
+    },
+    {
+     "kind": "setSheetSettings",
+     "sheet": "Approve replies",
+     "settings": {
+      "lastFrozenRow": 6,
+      "areGridlinesHidden": true
+     }
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Approve replies",
+     "topLeft": "B6",
+     "rows": [
+      [
+       "Type",
+       "Chat",
+       "From",
+       "Their message (full)",
+       "Waiting",
+       "Suggested reply",
+       "Your version (optional)",
+       "Send?",
+       "Status"
+      ]
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "B6:J6"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "rgb",
+       "hex": "#f3f3f3"
+      }
+     }
+    },
+    {
+     "kind": "setCellTable",
+     "sheet": "Approve replies",
+     "cellTable": {
+      "columns": "B:J",
+      "headerRows": "6",
+      "footerRows": null
+     }
+    },
+    {
+     "kind": "makeDropdown",
+     "sheet": "Approve replies",
+     "range": "I7:I16",
+     "options": [
+      {
+       "label": "Yes",
+       "color": {
+        "kind": "standard",
+        "hue": "green",
+        "shade": 200
+       }
+      },
+      {
+       "label": "No",
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 200
+       }
+      }
+     ]
+    },
+    {
+     "kind": "makeDropdown",
+     "sheet": "Approve replies",
+     "range": "B7:B16",
+     "options": [
+      {
+       "label": "Work",
+       "color": {
+        "kind": "standard",
+        "hue": "blue",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Personal",
+       "color": {
+        "kind": "standard",
+        "hue": "purple",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Unsure",
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 200
+       }
+      }
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "H7:H200"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "yellow",
+       "shade": 100
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "E7:E200",
+      "G7:H200",
+      "J7:J200"
+     ],
+     "format": {
+      "alignment": {
+       "wrap": "wrap"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Approve replies",
+     "ranges": [
+      "C7:C200"
+     ],
+     "format": {
+      "font": {
+       "bold": true
+      }
+     }
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "B",
+     "widthInPixels": 95
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "C",
+     "widthInPixels": 160
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "D",
+     "widthInPixels": 110
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "E",
+     "widthInPixels": 320
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "F",
+     "widthInPixels": 80
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "G",
+     "widthInPixels": 280
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "H",
+     "widthInPixels": 240
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "I",
+     "widthInPixels": 80
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Approve replies",
+     "columns": "J",
+     "widthInPixels": 160
+    }
+   ]
+  },
+  {
+   "label": "Unread · Work tab",
+   "edits": [
+    {
+     "kind": "addSheet",
+     "name": "Unread · Work"
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Unread · Work",
+     "topLeft": "B1",
+     "rows": [
+      [
+       "Unread WhatsApp · Work",
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "Updated when the first check runs · order: urgent, then VIP, then longest wait · drafts only, nothing is sent",
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "CHATS",
+       "UNREAD MSGS",
+       "URGENT",
+       "Messages are shown in full, every unread one when the watcher is on.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "=COUNTA(D7:D200)",
+       "=SUM(F7:F200)",
+       "=COUNTIF(B7:B200,\"Urgent\")",
+       "Chats are never opened, so no blue ticks.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "kind": "mergeCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "B1:J1"
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "B1:J1"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "blue",
+       "shade": 600
+      },
+      "font": {
+       "bold": true,
+       "size": 18,
+       "color": {
+        "kind": "rgb",
+        "hex": "#ffffff"
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "B2"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "B3:D3"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "blue",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "B4:D4"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "blue",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 20,
+       "color": {
+        "kind": "standard",
+        "hue": "blue",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "horizontal": "left"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "E3:E4"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "setRowHeights",
+     "sheet": "Unread · Work",
+     "rows": "1",
+     "heightInPixels": 56
+    },
+    {
+     "kind": "setSheetSettings",
+     "sheet": "Unread · Work",
+     "settings": {
+      "lastFrozenRow": 6,
+      "areGridlinesHidden": true
+     }
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Unread · Work",
+     "topLeft": "B6",
+     "rows": [
+      [
+       "Priority",
+       "VIP",
+       "Chat",
+       "From",
+       "Unread",
+       "Unread messages (full, oldest first)",
+       "Last message",
+       "Waiting",
+       "Suggested reply (copy into WhatsApp)"
+      ]
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "B6:J6"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "rgb",
+       "hex": "#f3f3f3"
+      }
+     }
+    },
+    {
+     "kind": "setCellTable",
+     "sheet": "Unread · Work",
+     "cellTable": {
+      "columns": "B:J",
+      "headerRows": "6",
+      "footerRows": null
+     }
+    },
+    {
+     "kind": "makeDropdown",
+     "sheet": "Unread · Work",
+     "range": "B7:B16",
+     "options": [
+      {
+       "label": "Urgent",
+       "color": {
+        "kind": "standard",
+        "hue": "red",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Normal",
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 200
+       }
+      }
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "G7:G200",
+      "J7:J200"
+     ],
+     "format": {
+      "alignment": {
+       "wrap": "wrap"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Work",
+     "ranges": [
+      "F7:F200",
+      "C7:C200"
+     ],
+     "format": {
+      "alignment": {
+       "horizontal": "center"
+      }
+     }
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Work",
+     "columns": "B:C",
+     "widthInPixels": 110
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Work",
+     "columns": "D:E",
+     "widthInPixels": 150
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Work",
+     "columns": "F",
+     "widthInPixels": 80
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Work",
+     "columns": "G",
+     "widthInPixels": 300
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Work",
+     "columns": "H:I",
+     "widthInPixels": 100
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Work",
+     "columns": "J",
+     "widthInPixels": 320
+    }
+   ]
+  },
+  {
+   "label": "Unread · Personal tab",
+   "edits": [
+    {
+     "kind": "addSheet",
+     "name": "Unread · Personal"
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Unread · Personal",
+     "topLeft": "B1",
+     "rows": [
+      [
+       "Unread WhatsApp · Personal",
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "Updated when the first check runs · order: urgent, then VIP, then longest wait · drafts only, nothing is sent",
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "CHATS",
+       "UNREAD MSGS",
+       "URGENT",
+       "Messages are shown in full, every unread one when the watcher is on.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "=COUNTA(D7:D200)",
+       "=SUM(F7:F200)",
+       "=COUNTIF(B7:B200,\"Urgent\")",
+       "Chats are never opened, so no blue ticks.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "kind": "mergeCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "B1:J1"
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "B1:J1"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "purple",
+       "shade": 600
+      },
+      "font": {
+       "bold": true,
+       "size": 18,
+       "color": {
+        "kind": "rgb",
+        "hex": "#ffffff"
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "B2"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "B3:D3"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "purple",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "B4:D4"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "purple",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 20,
+       "color": {
+        "kind": "standard",
+        "hue": "purple",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "horizontal": "left"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "E3:E4"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "setRowHeights",
+     "sheet": "Unread · Personal",
+     "rows": "1",
+     "heightInPixels": 56
+    },
+    {
+     "kind": "setSheetSettings",
+     "sheet": "Unread · Personal",
+     "settings": {
+      "lastFrozenRow": 6,
+      "areGridlinesHidden": true
+     }
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Unread · Personal",
+     "topLeft": "B6",
+     "rows": [
+      [
+       "Priority",
+       "VIP",
+       "Chat",
+       "From",
+       "Unread",
+       "Unread messages (full, oldest first)",
+       "Last message",
+       "Waiting",
+       "Suggested reply (copy into WhatsApp)"
+      ]
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "B6:J6"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "rgb",
+       "hex": "#f3f3f3"
+      }
+     }
+    },
+    {
+     "kind": "setCellTable",
+     "sheet": "Unread · Personal",
+     "cellTable": {
+      "columns": "B:J",
+      "headerRows": "6",
+      "footerRows": null
+     }
+    },
+    {
+     "kind": "makeDropdown",
+     "sheet": "Unread · Personal",
+     "range": "B7:B16",
+     "options": [
+      {
+       "label": "Urgent",
+       "color": {
+        "kind": "standard",
+        "hue": "red",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Normal",
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 200
+       }
+      }
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "G7:G200",
+      "J7:J200"
+     ],
+     "format": {
+      "alignment": {
+       "wrap": "wrap"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Personal",
+     "ranges": [
+      "F7:F200",
+      "C7:C200"
+     ],
+     "format": {
+      "alignment": {
+       "horizontal": "center"
+      }
+     }
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Personal",
+     "columns": "B:C",
+     "widthInPixels": 110
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Personal",
+     "columns": "D:E",
+     "widthInPixels": 150
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Personal",
+     "columns": "F",
+     "widthInPixels": 80
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Personal",
+     "columns": "G",
+     "widthInPixels": 300
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Personal",
+     "columns": "H:I",
+     "widthInPixels": 100
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Personal",
+     "columns": "J",
+     "widthInPixels": 320
+    }
+   ]
+  },
+  {
+   "label": "Unread · Unsure tab",
+   "edits": [
+    {
+     "kind": "addSheet",
+     "name": "Unread · Unsure"
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Unread · Unsure",
+     "topLeft": "B1",
+     "rows": [
+      [
+       "Unread WhatsApp · Unsure",
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "Updated when the first check runs · order: urgent, then VIP, then longest wait · drafts only, nothing is sent",
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "CHATS",
+       "UNREAD MSGS",
+       "URGENT",
+       "Messages are shown in full, every unread one when the watcher is on.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "=COUNTA(D7:D200)",
+       "=SUM(F7:F200)",
+       "=COUNTIF(B7:B200,\"Urgent\")",
+       "Chats are never opened, so no blue ticks.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     ]
+    },
+    {
+     "kind": "mergeCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "B1:J1"
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "B1:J1"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "gray",
+       "shade": 600
+      },
+      "font": {
+       "bold": true,
+       "size": 18,
+       "color": {
+        "kind": "rgb",
+        "hex": "#ffffff"
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "B2"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "B3:D3"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "gray",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "B4:D4"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "gray",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 20,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "horizontal": "left"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "E3:E4"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "setRowHeights",
+     "sheet": "Unread · Unsure",
+     "rows": "1",
+     "heightInPixels": 56
+    },
+    {
+     "kind": "setSheetSettings",
+     "sheet": "Unread · Unsure",
+     "settings": {
+      "lastFrozenRow": 6,
+      "areGridlinesHidden": true
+     }
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Unread · Unsure",
+     "topLeft": "B6",
+     "rows": [
+      [
+       "Priority",
+       "VIP",
+       "Chat",
+       "From",
+       "Unread",
+       "Unread messages (full, oldest first)",
+       "Last message",
+       "Waiting",
+       "Suggested reply (copy into WhatsApp)"
+      ]
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "B6:J6"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "rgb",
+       "hex": "#f3f3f3"
+      }
+     }
+    },
+    {
+     "kind": "setCellTable",
+     "sheet": "Unread · Unsure",
+     "cellTable": {
+      "columns": "B:J",
+      "headerRows": "6",
+      "footerRows": null
+     }
+    },
+    {
+     "kind": "makeDropdown",
+     "sheet": "Unread · Unsure",
+     "range": "B7:B16",
+     "options": [
+      {
+       "label": "Urgent",
+       "color": {
+        "kind": "standard",
+        "hue": "red",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Normal",
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 200
+       }
+      }
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "G7:G200",
+      "J7:J200"
+     ],
+     "format": {
+      "alignment": {
+       "wrap": "wrap"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Unread · Unsure",
+     "ranges": [
+      "F7:F200",
+      "C7:C200"
+     ],
+     "format": {
+      "alignment": {
+       "horizontal": "center"
+      }
+     }
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Unsure",
+     "columns": "B:C",
+     "widthInPixels": 110
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Unsure",
+     "columns": "D:E",
+     "widthInPixels": 150
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Unsure",
+     "columns": "F",
+     "widthInPixels": 80
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Unsure",
+     "columns": "G",
+     "widthInPixels": 300
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Unsure",
+     "columns": "H:I",
+     "widthInPixels": 100
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Unread · Unsure",
+     "columns": "J",
+     "widthInPixels": 320
+    }
+   ]
+  },
+  {
+   "label": "Chat names tab",
+   "edits": [
+    {
+     "kind": "addSheet",
+     "name": "Chat names"
+    },
+    {
+     "kind": "writeCells",
+     "sheet": "Chat names",
+     "topLeft": "B1",
+     "rows": [
+      [
+       "Chat names · who is who",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "Pick a Category for each chat from the dropdown: Close family, Family, Friends, Friends group, Work, Work group or Others. Chats without one still need sorting. The WhatsApp check adds any new chat it sees to the bottom, and uses your choices to sort messages.",
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "Close family",
+       "Family",
+       "Friends  ·  Friends groups",
+       "Work  ·  Work groups",
+       "Others",
+       "Not sorted yet"
+      ],
+      [
+       "=COUNTIF(D7:D200,\"Close family\")",
+       "=COUNTIF(D7:D200,\"Family\")",
+       "=COUNTIF(D7:D200,\"Friends\")&\"  ·  \"&COUNTIF(D7:D200,\"Friends group\")",
+       "=COUNTIF(D7:D200,\"Work\")&\"  ·  \"&COUNTIF(D7:D200,\"Work group\")",
+       "=COUNTIF(D7:D200,\"Others\")",
+       "=COUNTA(B7:B200)-COUNTA(D7:D200)"
+      ],
+      [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "Chat name (as in WhatsApp)",
+       "Kind",
+       "Category ▾",
+       "How it's sorted now",
+       "Where the name came from",
+       "Notes"
+      ]
+     ]
+    },
+    {
+     "kind": "mergeCells",
+     "sheet": "Chat names",
+     "ranges": [
+      "B1:G1"
+     ]
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Chat names",
+     "ranges": [
+      "B1:G1"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "teal",
+       "shade": 600
+      },
+      "font": {
+       "bold": true,
+       "size": 18,
+       "color": {
+        "kind": "rgb",
+        "hex": "#ffffff"
+       }
+      },
+      "alignment": {
+       "vertical": "center"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Chat names",
+     "ranges": [
+      "B2"
+     ],
+     "format": {
+      "font": {
+       "italic": true,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "wrap": "wrap"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Chat names",
+     "ranges": [
+      "B3:G3"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "teal",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 9,
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Chat names",
+     "ranges": [
+      "B4:G4"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "teal",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "size": 16,
+       "color": {
+        "kind": "standard",
+        "hue": "teal",
+        "shade": 600
+       }
+      },
+      "alignment": {
+       "horizontal": "left"
+      }
+     }
+    },
+    {
+     "kind": "formatCells",
+     "sheet": "Chat names",
+     "ranges": [
+      "B6:G6"
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "rgb",
+       "hex": "#f3f3f3"
+      }
+     }
+    },
+    {
+     "kind": "setCellTable",
+     "sheet": "Chat names",
+     "cellTable": {
+      "columns": "B:G",
+      "headerRows": "6",
+      "footerRows": null
+     }
+    },
+    {
+     "kind": "makeDropdown",
+     "sheet": "Chat names",
+     "range": "D7:D16",
+     "options": [
+      {
+       "label": "Close family",
+       "color": {
+        "kind": "standard",
+        "hue": "magenta",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Family",
+       "color": {
+        "kind": "standard",
+        "hue": "purple",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Friends",
+       "color": {
+        "kind": "standard",
+        "hue": "green",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Friends group",
+       "color": {
+        "kind": "standard",
+        "hue": "teal",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Work",
+       "color": {
+        "kind": "standard",
+        "hue": "blue",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Work group",
+       "color": {
+        "kind": "standard",
+        "hue": "orange",
+        "shade": 200
+       }
+      },
+      {
+       "label": "Others",
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 200
+       }
+      }
+     ]
+    },
+    {
+     "kind": "mergeCells",
+     "sheet": "Chat names",
+     "ranges": [
+      "B2:G2"
+     ]
+    },
+    {
+     "kind": "setRowHeights",
+     "sheet": "Chat names",
+     "rows": "1",
+     "heightInPixels": 56
+    },
+    {
+     "kind": "setSheetSettings",
+     "sheet": "Chat names",
+     "settings": {
+      "lastFrozenRow": 6,
+      "areGridlinesHidden": true
+     }
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Chat names",
+     "columns": "B",
+     "widthInPixels": 220
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Chat names",
+     "columns": "C",
+     "widthInPixels": 110
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Chat names",
+     "columns": "D",
+     "widthInPixels": 140
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Chat names",
+     "columns": "E",
+     "widthInPixels": 150
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Chat names",
+     "columns": "F",
+     "widthInPixels": 170
+    },
+    {
+     "kind": "setColumnWidths",
+     "sheet": "Chat names",
+     "columns": "G",
+     "widthInPixels": 220
+    }
+   ]
+  }
+ ],
+ "conditionalFormats": {
+  "Approve replies": [
+   {
+    "cells": [
+     "J7:J200"
+    ],
+    "effect": {
+     "kind": "formatWhere",
+     "allOf": [
+      {
+       "tested": {
+        "kind": "theCellItself"
+       },
+       "condition": {
+        "kind": "textStartsWith",
+        "text": "Sent"
+       }
+      }
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "green",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "color": {
+        "kind": "standard",
+        "hue": "green",
+        "shade": 800
+       }
+      }
+     }
+    }
+   },
+   {
+    "cells": [
+     "J7:J200"
+    ],
+    "effect": {
+     "kind": "formatWhere",
+     "allOf": [
+      {
+       "tested": {
+        "kind": "theCellItself"
+       },
+       "condition": {
+        "kind": "textStartsWith",
+        "text": "Failed"
+       }
+      }
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "red",
+       "shade": 100
+      },
+      "font": {
+       "bold": true,
+       "color": {
+        "kind": "standard",
+        "hue": "red",
+        "shade": 800
+       }
+      }
+     }
+    }
+   },
+   {
+    "cells": [
+     "J7:J200"
+    ],
+    "effect": {
+     "kind": "formatWhere",
+     "allOf": [
+      {
+       "tested": {
+        "kind": "theCellItself"
+       },
+       "condition": {
+        "kind": "textStartsWith",
+        "text": "New message"
+       }
+      }
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "orange",
+       "shade": 100
+      },
+      "font": {
+       "color": {
+        "kind": "standard",
+        "hue": "orange",
+        "shade": 800
+       }
+      }
+     }
+    }
+   },
+   {
+    "cells": [
+     "C7:H200"
+    ],
+    "effect": {
+     "kind": "formatWhere",
+     "allOf": [
+      {
+       "tested": {
+        "kind": "sameRowInColumn",
+        "c": "J"
+       },
+       "condition": {
+        "kind": "textStartsWith",
+        "text": "Sent"
+       }
+      }
+     ],
+     "format": {
+      "font": {
+       "color": {
+        "kind": "standard",
+        "hue": "gray",
+        "shade": 600
+       }
+      }
+     }
+    }
+   }
+  ],
+  "Chat names": [
+   {
+    "cells": [
+     "B7:G200"
+    ],
+    "effect": {
+     "kind": "formatWhere",
+     "allOf": [
+      {
+       "tested": {
+        "kind": "sameRowInColumn",
+        "c": "B"
+       },
+       "condition": {
+        "kind": "isNotBlank"
+       }
+      },
+      {
+       "tested": {
+        "kind": "sameRowInColumn",
+        "c": "D"
+       },
+       "condition": {
+        "kind": "isBlank"
+       }
+      }
+     ],
+     "format": {
+      "fillColor": {
+       "kind": "standard",
+       "hue": "yellow",
+       "shade": 100
+      }
+     }
+    }
+   }
+  ]
+ }
+}

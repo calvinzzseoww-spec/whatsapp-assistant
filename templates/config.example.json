@@ -1,12 +1,9 @@
 {
   "browser": "control-chrome",
-  "spreadsheetId": "<your WhatsApp replies sheet ID>",
-  "tabs": {
-    "Approve replies": 7100,
-    "chatNames": 7200,
-    "Unread · Work": 7101,
-    "Unread · Personal": 7102,
-    "Unread · Unsure": 7103
+  "sheet": {
+    "url": "https://claude.ai/artifact/<your sheet id>",
+    "projectId": "<from setup>",
+    "nodeId": "<from setup>"
   },
   "timezone": "Europe/London",
   "quietHours": "23:00-07:00",

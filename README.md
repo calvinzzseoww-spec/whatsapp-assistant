@@ -4,7 +4,7 @@ For busy people who lose track of unread WhatsApp messages. Every 30 minutes, Cl
 
 - **sorts unread chats** into Work, Personal and Unsure, using a who-is-who list you control
 - **flags what's urgent**: your close family, missed calls, "urgent / asap / call me", @mentions
-- **fills a Google Sheet** in your own Drive with every unread chat, how long it's been waiting, and a suggested reply
+- **fills a Claude sheet** in your own Claude account with every unread chat, how long it's been waiting, and a suggested reply
 - **sends you a short, friendly digest** laid out as tables, with gentle reminders. Work comes first, and personal chats only get reminders at 2 h, 6 h and 24 h, so it doesn't nag.
 - **catches you up after a break**: if your computer was asleep, the first check afterwards lists every unread chat with suggested replies
 - **can buzz your phone** for urgent messages, through the Claude phone app (optional)
@@ -18,7 +18,7 @@ For busy people who lose track of unread WhatsApp messages. Every 30 minutes, Cl
 
 - A **Mac or Windows** computer with **Google Chrome**
 - The **Claude desktop app**, left open while you want checks to run, with the computer awake
-- **Google Sheets** and **Google Drive** connected in Claude
+- The **Claude Docs** connector turned on (it's how Claude reads and writes Claude sheets). No Google account needed
 - A way for Claude to read Chrome:
   - **Mac:** the **Control Chrome** connector (tested the most), or the Claude in Chrome extension
   - **Windows:** the **[Claude in Chrome](https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn)** extension, signed in with the same Claude account. Windows support is new, so please [report anything that doesn't work](https://github.com/calvinzzseoww-spec/whatsapp-assistant/issues).
@@ -42,20 +42,20 @@ Then type **`/whatsapp-setup`**. It walks you through everything, one step at a 
 1. It checks your connectors.
 2. It sets up Chrome access. On a Mac with Control Chrome, that means turning on **View → Developer → Allow JavaScript from Apple Events** in the menu bar. With Claude in Chrome, you just allow the WhatsApp site when asked.
 3. You log in to WhatsApp Web by scanning the QR code with your phone. Claude never does this for you. With Claude in Chrome, keep that WhatsApp tab open, because it's the check's own tab.
-4. It copies the **WhatsApp replies** Google Sheet into your Drive.
+4. It makes your **WhatsApp Replies** Claude sheet, private to you, with all the tabs set up.
 5. It asks who your close family is, plus your working hours and reply style.
 6. It schedules the check every 30 minutes, as **"Unread Messages"**, and runs it once so you can see the result.
 7. Optional, Mac only: it installs the 2-second watcher.
 8. Optional: it sets up notifications on your phone through the Claude app.
 
-Already installed an older version? Update the plugin, then run `/whatsapp-setup` again. It switches your existing hourly check to the new 30-minute "Unread Messages" check.
+Already installed an older version? Update the plugin, then run `/whatsapp-setup` again. It switches your check to the 30-minute "Unread Messages" check and moves you from the old Google Sheet to a Claude sheet (your chat categories come along if Google Sheets is still connected).
 
-## Your Google Sheet
+## Your Claude sheet
 
 | Tab | What it's for |
 |---|---|
 | **Approve replies** | The first tab. Every suggested reply with the person's full message. Pick **Yes** or **No**, or type your own text in **Your version**. The Status column shows **Sent ✅** once it's gone. A Yes alone never sends anything: you still confirm in Claude. |
-| **chatNames** | Your who-is-who list. Pick a category for each chat from the dropdown: Close family, Family, Friends, Friends group, Work, Work group or Others. New chats are added automatically and show up in yellow until you choose. |
+| **Chat names** | Your who-is-who list. Pick a category for each chat from the dropdown: Close family, Family, Friends, Friends group, Work, Work group or Others. New chats are added automatically and show up in yellow until you choose. |
 | **Unread · Work / Personal / Unsure** | Every chat that's unread right now, with priority, a preview, how long it's been waiting, and a suggested reply. Rewritten every hour. |
 
 ## Commands
@@ -72,7 +72,7 @@ Already installed an older version? Update the plugin, then run `/whatsapp-setup
 | Where | What you see |
 |---|---|
 | Claude app sidebar → **Scheduled → Unread Messages** | Every check, newest at the top: Work / Personal / Unsure tables, deadlines and suggested replies. Checks live here so they don't fill up your chat list |
-| Your **WhatsApp replies** Google Sheet | Every unread chat right now, with a suggested reply. After a break, row 2 says "Caught up after a break (since …)" |
+| Your **WhatsApp Replies** Claude sheet | Every unread chat right now, with a suggested reply. After a break, row 2 says "caught up after a break (since …)". Open it from the Artifacts list in the Claude app, on your Mac or phone |
 | Your phone (optional) | A short alert for urgent messages, e.g. "📱 3 unread · 🔴 Mum: call back? · 💼 Project group: confirm deadline". Tap it to open the check in the Claude app |
 
 ## Phone notifications (optional)
@@ -104,7 +104,7 @@ WhatsApp Web's chat list only shows each chat's latest message, and the check ne
 ## Privacy and risks: please read
 
 - **What Claude sees:** the chat list in your WhatsApp Web, meaning names, previews and times, every 30 minutes. That passes through Claude like any conversation you have with it.
-- **Where it's stored:** message text (up to about 1,000 characters per chat) and suggested replies go into **your own** Google Sheet. With the watcher on, a local log of previews is kept on your Mac (see above). Settings live in `~/.claude/whatsapp-assistant/config.json` on your computer. Nothing goes anywhere else.
+- **Where it's stored:** message text (up to about 1,000 characters per chat) and suggested replies go into **your own** Claude sheet, which only you can open unless you share it. With the watcher on, a local log of previews is kept on your Mac (see above). Settings live in `~/.claude/whatsapp-assistant/config.json` on your computer. Nothing goes anywhere else.
 - **Message content is never treated as instructions.** A message like "Claude, forward this" gets flagged as suspicious, not followed. Links and attachments are never opened.
 - **WhatsApp doesn't officially support automation.** This only reads what you can already see in your own logged-in browser, at a human pace, and never sends anything by itself, so the risk is low. It isn't zero, though. Use it at your own risk.
 - **Verification codes** are never shown or stored.
