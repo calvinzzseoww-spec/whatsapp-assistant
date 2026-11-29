@@ -9,7 +9,7 @@ For busy people who lose track of unread WhatsApp messages. Every 30 minutes, Cl
 - **catches you up after a break**: if your computer was asleep, the first check afterwards lists every unread chat with suggested replies
 - **can buzz your phone** for urgent messages, through the Claude phone app (optional)
 - **reads whole messages**, not just the first line, so summaries and replies don't miss what's at the end
-- **lets you approve replies in the sheet**: pick Yes in the **Approve replies** tab, say "send approved", confirm once, and they go out one by one
+- **lets you approve replies in the sheet**: tick Yes in the **Approve replies** tab, and within ~5 minutes you get a "📤 Ready to send" notification. Reply **send** and it goes out
 - **catches every message on a Mac** with an optional 2-second watcher, not just each chat's latest one
 
 **It's read-only.** It never opens chats, so senders see no blue ticks. It never marks anything read and never sends anything by itself. If you want, you can say "send my WhatsApp replies" and it sends drafts one at a time, each only after you tap **Send**.
@@ -44,7 +44,7 @@ Then type **`/whatsapp-setup`**. It walks you through everything, one step at a 
 3. You log in to WhatsApp Web by scanning the QR code with your phone. Claude never does this for you. With Claude in Chrome, keep that WhatsApp tab open, because it's the check's own tab.
 4. It makes your **WhatsApp Replies** Claude sheet, private to you, with all the tabs set up.
 5. It asks who your close family is, plus your working hours and reply style.
-6. It schedules the check every 30 minutes, as **"Unread Messages"**, and runs it once so you can see the result.
+6. It schedules the check every 30 minutes, as **"Unread Messages"**, runs it once so you can see the result, and offers the 5-minute **Approve check**.
 7. Optional, Mac only: it installs the 2-second watcher.
 8. Optional: it sets up notifications on your phone through the Claude app.
 
@@ -65,7 +65,8 @@ Already installed an older version? Update the plugin, then run `/whatsapp-setup
 | `/whatsapp-setup` | First-time setup. Run it again any time to change your settings. |
 | "check my WhatsApp" | Runs a live check right now, in the chat you're in |
 | "send my WhatsApp replies" | Shows each draft. It's sent only if you tap **Send**. |
-| "send approved" | Lists the replies you marked **Yes** in the Approve replies tab. You confirm once, then they're sent one by one |
+| "send approved" | Lists the replies you marked **Yes** in the Approve replies tab right away. You confirm once, then they're sent one by one |
+| **send** (reply to a 📤 Ready to send notification) | Sends exactly the replies it listed. **skip** cancels them |
 
 ## Where to find your results
 
@@ -87,10 +88,20 @@ You only get a push when something needs you, and never while you're actively us
 
 - **Your computer must be awake.** Keep it plugged in with the lid open, and on a Mac turn on System Settings → Battery → Options → **Prevent automatic sleeping on power adapter when the display is off**. The screen can be off or locked.
 - **A closed lid or Sleep pauses the checks.** Nothing is lost: the first check after the computer wakes is a catch-up of everything unread.
-- **Keep exactly one WhatsApp Web tab open in Chrome.** Don't use it in Claude's built-in browser, where WhatsApp always says "update Chrome".
+- **Keep exactly one WhatsApp Web tab open in Chrome** (pin it so it's not closed by accident). Don't use it in Claude's built-in browser, where WhatsApp always says "update Chrome".
+- **The check never opens a WhatsApp tab itself.** If Chrome has none, it skips that run and sends you one notification. Using the WhatsApp desktop app or your phone is fine, but the check can only read the Chrome tab.
 - **If it's quiet for hours,** click the WhatsApp tab and press Cmd+R (Ctrl+R on Windows). WhatsApp Web can stop syncing without warning, and with the watcher on, the check tells you when it looks stuck.
 
 To pause the checks, open **Scheduled → Unread Messages** in the Claude app. To stop it reading WhatsApp completely, go to your phone → WhatsApp → **Linked devices** and log out the Chrome session.
+
+## Approving replies
+
+1. Open your WhatsApp Replies Claude sheet → **Approve replies**.
+2. Tick **Yes** on the replies you want, or type your own text in **Your version** first.
+3. Within ~5 minutes (the optional approve check), you get **📤 Ready to send: Name → "text"**. Open it in Claude and reply **send**. Or say **"send approved"** in Claude any time.
+4. Claude opens only that chat, sends, closes it, and the row's Status turns **Sent ✅**.
+
+**A Yes alone never sends.** Your "send" in Claude is the final OK: a sheet cell can't prove it was you, and the text could have changed. If they send a new message before you confirm, your Yes is cleared so you can look again.
 
 ## The 2-second watcher (optional, Mac)
 

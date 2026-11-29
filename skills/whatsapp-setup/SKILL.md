@@ -90,6 +90,11 @@ Call `list_scheduled_tasks` first. If a task `whatsapp-hourly-check` already exi
 
 Then run it once now. Wait for it to finish, and show the user what it found, with the sheet link.
 
+**Approve check (recommended).** Ask whether they want a quick check every 5 minutes that only looks at the Approve replies tab, so ticking Yes brings a "📤 Ready to send" notification within ~5 minutes (each run is a short Claude session, so it uses some of their usage limit; every 10 minutes is fine too). If yes, create a second scheduled task:
+- **Task ID:** `whatsapp-approve-check`, **Title:** "Approve check (5 min)"
+- **Schedule:** cron `*/5 7-22 * * *` (or their check hours), `notifyOnCompletion` false
+- **Prompt:** "Run the WhatsApp approve check: load the `whatsapp-assistant:whatsapp-approve-check` skill with the Skill tool and follow it exactly."
+
 ## Step 8b: The 2-second watcher (optional, Mac only)
 WhatsApp Web's chat list shows only each chat's latest message. The watcher is a small background script that reads the chat list every 2 seconds (read-only, no chats opened) and writes down each new message, so the check can show **every** unread message, not just the last one. It's free: no Claude, no API.
 
@@ -123,4 +128,4 @@ Tell the user, briefly, as a small table:
 - **Approve replies tab:** pick Yes on the replies they want (or type their own in Your version), then say "send approved". They see the list and confirm once before anything goes out.
 - **To pause:** Scheduled → Unread Messages in the Claude app.
 - **To stop reading WhatsApp:** on the phone, WhatsApp → Linked devices → log out the Chrome session.
-- **To send a reply:** say "send my WhatsApp replies". Each message is shown first and only goes out after they tap Send.
+- **To send a reply:** tick **Yes** in Approve replies. Within ~5 minutes a "📤 Ready to send" notification asks them to reply **send** in Claude. Or say "send approved" any time. Nothing is ever sent without that OK.

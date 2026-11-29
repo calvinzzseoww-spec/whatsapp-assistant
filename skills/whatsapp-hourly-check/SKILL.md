@@ -46,17 +46,19 @@ This snippet returns each chat row's text (call it the **chat-list snippet**):
 
 A row is unread when its `row` text contains "N unread message(s)". `full` is the row's hover-tooltip text: the latest message in full (or as much as WhatsApp gives), not the one shortened line on screen. Use it as the message text (Step 3).
 
-**A. `"browser": "control-chrome"` (Mac).** Use the Control Chrome connector (ToolSearch "select:mcp__Control_Chrome__list_tabs,mcp__Control_Chrome__open_url,mcp__Control_Chrome__execute_javascript"). Chrome needs View → Developer → Allow JavaScript from Apple Events turned on.
-- Call `list_tabs`. Use the tab whose URL starts with `https://web.whatsapp.com`. If there isn't one, `open_url` that URL once, then `list_tabs` again.
+**A. `"browser": "control-chrome"` (Mac).** Use the Control Chrome connector (ToolSearch "select:mcp__Control_Chrome__list_tabs,mcp__Control_Chrome__execute_javascript"). Chrome needs View → Developer → Allow JavaScript from Apple Events turned on.
+- Call `list_tabs`. Use the tab whose URL starts with `https://web.whatsapp.com` (if there are several, the one whose chat list loads, not the one saying "open in another window"). **Never open a WhatsApp tab yourself:** it can't see the WhatsApp desktop app or the phone, so it would create duplicate tabs. If there's none, apply **No WhatsApp tab** below.
 - Run the chat-list snippet with `execute_javascript` on that tab.
 - If `execute_javascript` fails with "Google Chrome is not running" while `list_tabs` works, the Apple Events setting is off. Notify once: "WhatsApp check can't read Chrome: turn on View → Developer → Allow JavaScript from Apple Events in Chrome's menu bar", and stop. If `list_tabs` fails, Chrome is closed: say so in one line and stop.
 
 **B. `"browser": "claude-in-chrome"` (Windows, or a Mac without Control Chrome).** Use the Claude in Chrome extension (load its tools with one ToolSearch: "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__javascript_tool").
-- Call `tabs_context_mcp`. If a tab in Claude's tab group is on `https://web.whatsapp.com`, use it. If not, `tabs_create_mcp`, then `navigate` it to `https://web.whatsapp.com`, and wait up to about 20 seconds for the chat list.
+- Call `tabs_context_mcp`. If a tab in Claude's tab group is on `https://web.whatsapp.com`, use it. If not, never create one: apply **No WhatsApp tab** below.
 - Run the chat-list snippet with `javascript_tool` (action `javascript_exec`) on that tab.
 - This WhatsApp tab belongs to the check: **leave it open** at the end of the run, so the login stays active.
 - If the page says WhatsApp is open in another window or tab, **don't click "Use here".** Notify once: "WhatsApp Web is open in another Chrome tab. Close the other one so the check can use its own tab", and stop.
 - If the extension isn't connected, say "WhatsApp check can't reach Chrome: open Chrome and make sure the Claude extension is signed in" in one line, and stop.
+
+**No WhatsApp tab:** send one PushNotification "WhatsApp Web isn't open in Chrome, so this check was skipped. Open web.whatsapp.com in Chrome (or run /whatsapp-setup) to keep the checks running." (at most once every 3 hours: skip it if the previous run already said so), end with that one line, and stop. Don't touch the sheet.
 
 **Either browser:** if the path is `/login/`, or no rows come back and a QR code shows, apply Hard rule 5.
 
@@ -127,6 +129,7 @@ Rewrite the three tabs `Unread · Work`, `Unread · Personal` and `Unread · Uns
 - Also keep, at the end, rows with I "Yes" that aren't Sent yet even if the chat is no longer unread (J "Chat read on your phone, still approved"), and rows sent today. Drop the rest.
 - Write it in one `applyEdits`: `null`s over the old rows, the new rows from B7, and B2: "Updated <Ddd D Mon, h:mm AM/PM>. Pick Yes for each reply you want sent, or type your own text in Your version. Then say \"send approved\" in Claude: it lists them, you confirm once, and it sends them one by one. Nothing is sent from this sheet by itself." plus " Nothing to approve right now 🎉" when empty. The B and I dropdowns cover rows 7–16; extend them to extra rows with `formatCells` cellControl. In I write only "Yes", "No" or `null`, and never set "Yes" yourself.
 - If there are replies to decide, the digest gets one line: "✍️ N replies waiting in the Approve replies tab. Pick Yes, then say \"send approved\"."
+- **Ready to send.** Rows with I "Yes" and J empty or "Waiting for your OK in Claude" are ready. Set empty J to "Waiting for your OK in Claude" in the same write, put a `### 📤 Ready to send` table `| # | Chat | Will send |` (exact text: H, or G if H is empty) at the top of the digest, and end the digest with "Reply **send** to send these exactly as shown, or **skip**." Push "📤 Ready to send: …" only for rows whose J was empty (the 5-minute approve check usually gets there first). Leave out text with instructions, links, codes or money requests, and say why. If the user replies **send** here, load `whatsapp-assistant:whatsapp-send` and follow its step 2c; **skip** sets I "No" and J "Skipped". This check itself never sends.
 
 ### Step 8: Digest and reminders
 Write the run's final message as presentable Markdown **tables**, not paragraphs or long bullet lists, in friendly conversational language with one or two fitting emoji:
