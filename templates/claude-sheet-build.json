@@ -26,7 +26,7 @@
        null
       ],
       [
-       "Pick Yes for each reply you want sent, or type your own text in Your version. Then say \"send approved\" in Claude: it lists them, you confirm once, and it sends them one by one. Nothing is sent from this sheet by itself. Nothing to approve right now 🎉",
+       "To send, open your Approve replies session in Claude and say \"next\": it asks you about each reply (Send, Skip or your own words). Nothing is sent from this sheet by itself. Nothing to approve right now 🎉",
        null,
        null,
        null,
@@ -37,10 +37,10 @@
        null
       ],
       [
-       "TO DECIDE",
-       "APPROVED",
+       "WAITING",
+       "SKIPPED",
        "SENT",
-       "A Yes is only a shortlist: you still confirm in Claude.",
+       "You approve each reply in Claude, one at a time.",
        null,
        null,
        null,
@@ -48,10 +48,10 @@
        null
       ],
       [
-       "=COUNTA(C7:C200)-COUNTIF(I7:I200,\"Yes\")-COUNTIF(I7:I200,\"No\")",
-       "=COUNTIFS(I7:I200,\"Yes\",J7:J200,\"<>Sent*\")",
+       "=COUNTA(C7:C200)-COUNTIF(J7:J200,\"Sent*\")-COUNTIF(J7:J200,\"Skipped\")",
+       "=COUNTIF(J7:J200,\"Skipped\")",
        "=COUNTIF(J7:J200,\"Sent*\")",
-       "If they send a new message, an old Yes is cleared so you can check again.",
+       "If they send a new message first, the row says \"New message, check again\".",
        null,
        null,
        null,
@@ -217,7 +217,7 @@
        "Waiting",
        "Suggested reply",
        "Your version (optional)",
-       "Send?",
+       "Note",
        "Status"
       ]
      ]
@@ -243,29 +243,6 @@
       "headerRows": "6",
       "footerRows": null
      }
-    },
-    {
-     "kind": "makeDropdown",
-     "sheet": "Approve replies",
-     "range": "I7:I16",
-     "options": [
-      {
-       "label": "Yes",
-       "color": {
-        "kind": "standard",
-        "hue": "green",
-        "shade": 200
-       }
-      },
-      {
-       "label": "No",
-       "color": {
-        "kind": "standard",
-        "hue": "gray",
-        "shade": 200
-       }
-      }
-     ]
     },
     {
      "kind": "makeDropdown",

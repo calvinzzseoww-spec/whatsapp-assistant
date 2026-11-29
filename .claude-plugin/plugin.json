@@ -1,7 +1,7 @@
 {
   "name": "whatsapp-assistant",
-  "version": "0.6.0",
-  "description": "Read-only WhatsApp Web check every 30 minutes for Mac and Windows: sorts unread chats into work, personal and unsure, reads whole messages, flags urgent ones, catches you up after sleep, drafts replies into your own Claude sheet with an Approve replies tab, can alert your phone, and sends only replies you confirm. Optional 2-second watcher on Mac catches every message.",
+  "version": "0.7.0",
+  "description": "Read-only WhatsApp Web check every 30 minutes for Mac and Windows: sorts unread chats into work, personal and unsure, reads whole messages, flags urgent ones, catches you up after sleep, drafts replies into your own Claude sheet can alert your phone, and sends only replies you approve one by one in an Approve replies session. Optional 2-second watcher on Mac catches every message.",
   "author": {
     "name": "calvinzzseoww-spec"
   },

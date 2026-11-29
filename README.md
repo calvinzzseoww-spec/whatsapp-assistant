@@ -9,7 +9,7 @@ For busy people who lose track of unread WhatsApp messages. Every 30 minutes, Cl
 - **catches you up after a break**: if your computer was asleep, the first check afterwards lists every unread chat with suggested replies
 - **can buzz your phone** for urgent messages, through the Claude phone app (optional)
 - **reads whole messages**, not just the first line, so summaries and replies don't miss what's at the end
-- **lets you approve replies in the sheet**: tick Yes in the **Approve replies** tab, and within ~5 minutes you get a "📤 Ready to send" notification. Reply **send** and it goes out
+- **lets you approve replies in chat**: a dedicated **Approve replies** session asks about each suggested reply, one at a time. Answer **Send**, **Skip** or type your own words
 - **catches every message on a Mac** with an optional 2-second watcher, not just each chat's latest one
 
 **It's read-only.** It never opens chats, so senders see no blue ticks. It never marks anything read and never sends anything by itself. If you want, you can say "send my WhatsApp replies" and it sends drafts one at a time, each only after you tap **Send**.
@@ -44,7 +44,7 @@ Then type **`/whatsapp-setup`**. It walks you through everything, one step at a 
 3. You log in to WhatsApp Web by scanning the QR code with your phone. Claude never does this for you. With Claude in Chrome, keep that WhatsApp tab open, because it's the check's own tab.
 4. It makes your **WhatsApp Replies** Claude sheet, private to you, with all the tabs set up.
 5. It asks who your close family is, plus your working hours and reply style.
-6. It schedules the check every 30 minutes, as **"Unread Messages"**, runs it once so you can see the result, and offers the 5-minute **Approve check**.
+6. It schedules the check every 30 minutes, as **"Unread Messages"**, runs it once so you can see the result, and starts your **Approve replies** session.
 7. Optional, Mac only: it installs the 2-second watcher.
 8. Optional: it sets up notifications on your phone through the Claude app.
 
@@ -54,7 +54,7 @@ Already installed an older version? Update the plugin, then run `/whatsapp-setup
 
 | Tab | What it's for |
 |---|---|
-| **Approve replies** | The first tab. Every suggested reply with the person's full message. Pick **Yes** or **No**, or type your own text in **Your version**. The Status column shows **Sent ✅** once it's gone. A Yes alone never sends anything: you still confirm in Claude. |
+| **Approve replies** | The first tab. Every suggested reply with the person's full message. Your **Approve replies** session works through this list with you. You can type your own text in **Your version** first. The Status column shows **Sent ✅** or **Skipped**. Nothing in the sheet sends anything by itself. |
 | **Chat names** | Your who-is-who list. Pick a category for each chat from the dropdown: Close family, Family, Friends, Friends group, Work, Work group or Others. New chats are added automatically and show up in yellow until you choose. |
 | **Unread · Work / Personal / Unsure** | Every chat that's unread right now, with priority, a preview, how long it's been waiting, and a suggested reply. Rewritten every hour. |
 
@@ -65,8 +65,7 @@ Already installed an older version? Update the plugin, then run `/whatsapp-setup
 | `/whatsapp-setup` | First-time setup. Run it again any time to change your settings. |
 | "check my WhatsApp" | Runs a live check right now, in the chat you're in |
 | "send my WhatsApp replies" | Shows each draft. It's sent only if you tap **Send**. |
-| "send approved" | Lists the replies you marked **Yes** in the Approve replies tab right away. You confirm once, then they're sent one by one |
-| **send** (reply to a 📤 Ready to send notification) | Sends exactly the replies it listed. **skip** cancels them |
+| **next** (in your Approve replies session) | Shows what's waiting, then asks about each reply: **Send**, **Skip** or your own words |
 
 ## Where to find your results
 
@@ -96,12 +95,12 @@ To pause the checks, open **Scheduled → Unread Messages** in the Claude app. T
 
 ## Approving replies
 
-1. Open your WhatsApp Replies Claude sheet → **Approve replies**.
-2. Tick **Yes** on the replies you want, or type your own text in **Your version** first.
-3. Within ~5 minutes (the optional approve check), you get **📤 Ready to send: Name → "text"**. Open it in Claude and reply **send**. Or say **"send approved"** in Claude any time.
+1. When new replies are ready, you get **✍️ N new replies to approve** (or just open the session any time).
+2. Open your **Approve replies** session in Claude and say **next**.
+3. It shows what's waiting, then asks about each reply on its own: **Send**, **Skip**, or type your own words.
 4. Claude opens only that chat, sends, closes it, and the row's Status turns **Sent ✅**.
 
-**A Yes alone never sends.** Your "send" in Claude is the final OK: a sheet cell can't prove it was you, and the text could have changed. If they send a new message before you confirm, your Yes is cleared so you can look again.
+**Only your answer in that session sends a message.** There's nothing to tick in the sheet: a sheet cell can't prove it was you, and the text could have changed. If they send a new message first, the row says "New message, check again".
 
 ## The 2-second watcher (optional, Mac)
 
